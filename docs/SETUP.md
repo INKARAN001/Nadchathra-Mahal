@@ -135,15 +135,20 @@ sudo mysql_secure_installation
 
 ### Step 5: Configure Application
 
-1. Open `src/main/resources/application.properties`
-
-2. Update database credentials:
-   ```properties
-   spring.datasource.username=root
-   spring.datasource.password=YOUR_PASSWORD
+1. Set your MySQL password as an environment variable (never commit it to `application.properties`):
+   ```powershell
+   # Windows (then restart your terminal / IDE)
+   setx DB_PASSWORD "your-mysql-password"
    ```
+   ```bash
+   # macOS / Linux
+   export DB_PASSWORD="your-mysql-password"
+   ```
+   Optional: `DB_USERNAME` (default `root`) and `DB_URL` override the other connection settings.
 
-3. Update port if needed:
+2. If running from IntelliJ, you can instead add `DB_PASSWORD` under *Run → Edit Configurations → Environment variables*.
+
+3. Update port if needed in `src/main/resources/application.properties`:
    ```properties
    server.port=8081
    ```
