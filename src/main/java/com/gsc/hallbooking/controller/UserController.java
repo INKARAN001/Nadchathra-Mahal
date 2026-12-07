@@ -13,6 +13,10 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.util.UriComponentsBuilder;
+import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -44,39 +48,59 @@ public class UserController {
     
     // CREATE - Booking stage 1 (hall/date selection)
     @GetMapping("/booking/stage1")
-    public String bookingStage1(Authentication authentication, Model model) {
+    public String bookingStage1(@RequestParam(required = false) String hall,
+                                @RequestParam(required = false) String bookingDate,
+                                Authentication authentication, Model model) {
         User user = userService.getCurrentUser(authentication.getName());
         model.addAttribute("user", user);
         model.addAttribute("halls", bookingService.getActiveHalls());
+        model.addAttribute("selectedHall", hall);
+        model.addAttribute("selectedDate", bookingDate);
         return "user/booking-stage1";
     }
-    
+
     // CREATE - Process booking stage 1
     @PostMapping("/booking/stage1")
     public String processStage1(@RequestParam String hall,
                                @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate bookingDate,
-                               Authentication authentication,
-                               Model model) {
-        User user = userService.getCurrentUser(authentication.getName());
-        model.addAttribute("user", user);
-        model.addAttribute("hall", hall);
-        model.addAttribute("bookingDate", bookingDate);
-        model.addAttribute("foodPrices", bookingService.getFoodPrices());
-        return "redirect:/user/booking/stage2?hall=" + hall + "&bookingDate=" + bookingDate;
+                               RedirectAttributes redirectAttributes) {
+        try {
+            bookingService.validateHallAndDate(null, hall, bookingDate);
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            return "redirect:" + stageUrl("/user/booking/stage1", hall, bookingDate);
+        }
+        return "redirect:" + stageUrl("/user/booking/stage2", hall, bookingDate);
     }
-    
+
     // CREATE - Booking stage 2 (food & payment selection)
     @GetMapping("/booking/stage2")
     public String bookingStage2(@RequestParam String hall,
                                @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate bookingDate,
                                Authentication authentication,
-                               Model model) {
+                               Model model,
+                               RedirectAttributes redirectAttributes) {
+        try {
+            bookingService.validateHallAndDate(null, hall, bookingDate);
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            return "redirect:" + stageUrl("/user/booking/stage1", hall, bookingDate);
+        }
         User user = userService.getCurrentUser(authentication.getName());
         model.addAttribute("user", user);
         model.addAttribute("hall", hall);
         model.addAttribute("bookingDate", bookingDate);
+        model.addAttribute("hallCapacity", bookingService.getActiveHallCapacity(hall));
         model.addAttribute("foodItems", bookingService.getActiveFoodItems());
         return "user/booking-stage2";
+    }
+
+    private static String stageUrl(String path, String hall, LocalDate bookingDate) {
+        return UriComponentsBuilder.fromPath(path)
+                .queryParam("hall", hall)
+                .queryParam("bookingDate", bookingDate)
+                .encode()
+                .toUriString();
     }
     
     // CREATE - Submit booking
@@ -97,7 +121,7 @@ public class UserController {
             return "redirect:/user/dashboard";
         } catch (RuntimeException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
-            return "redirect:/user/booking/stage1";
+            return "redirect:" + stageUrl("/user/booking/stage1", hall, bookingDate);
         }
     }
     
@@ -146,15 +170,23 @@ public class UserController {
                 return "redirect:/user/dashboard";
             }
             
-            // Simulate payment validation
-            if (cardNumber.length() < 16 || cvv.length() != 3) {
-                redirectAttributes.addFlashAttribute("error", "Invalid card details!");
+            // Only accepted, unpaid card bookings can be paid
+            if (booking.getBookingDetails() == null
+                    || !"ACCEPTED".equals(booking.getBookingDetails().getBookingStatus())
+                    || !"CARD".equals(booking.getBookingDetails().getPaymentType())
+                    || "PAID".equals(booking.getBookingDetails().getPaymentStatus())) {
+                redirectAttributes.addFlashAttribute("error", "This booking isn't awaiting card payment.");
+                return "redirect:/user/dashboard";
+            }
+
+            // Simulated card validation
+            String digits = cardNumber.replaceAll("\\s", "");
+            if (!digits.matches("\\d{16}") || !cvv.matches("\\d{3}")
+                    || !expiryDate.matches("(0[1-9]|1[0-2])/\\d{2}") || cardName.isBlank()) {
+                redirectAttributes.addFlashAttribute("error", "Please check your card details and try again.");
                 return "redirect:/user/booking/payment-gateway/" + id;
             }
-            
-            // Simulate payment processing delay
-            Thread.sleep(1000);
-            
+
             // Generate transaction ID
             String transactionId = "TXN" + System.currentTimeMillis();
             
@@ -163,9 +195,6 @@ public class UserController {
             
             redirectAttributes.addFlashAttribute("success", "Payment successful! Your booking is confirmed. Transaction ID: " + transactionId);
             return "redirect:/user/dashboard";
-        } catch (InterruptedException e) {
-            redirectAttributes.addFlashAttribute("error", "Payment processing failed. Please try again.");
-            return "redirect:/user/booking/payment-gateway/" + id;
         } catch (RuntimeException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
             return "redirect:/user/dashboard";
@@ -181,9 +210,13 @@ public class UserController {
     public String submitFeedback(@RequestParam String message,
                                  Authentication authentication,
                                  RedirectAttributes redirectAttributes) {
+        if (message == null || message.trim().length() < 5) {
+            redirectAttributes.addFlashAttribute("error", "Please write a few words about your experience.");
+            return "redirect:/user/feedback";
+        }
         User user = userService.getCurrentUser(authentication.getName());
-        feedbackService.createFeedback(user, message);
-        redirectAttributes.addFlashAttribute("success", "Feedback submitted successfully!");
+        feedbackService.createFeedback(user, message.trim());
+        redirectAttributes.addFlashAttribute("success", "Thank you! Your feedback was sent and will appear on our website once approved.");
         return "redirect:/user/dashboard";
     }
     
@@ -254,12 +287,15 @@ public class UserController {
     @PostMapping("/profile/delete")
     public String deleteAccount(@RequestParam String password,
                                Authentication authentication,
+                               HttpServletRequest request,
+                               HttpServletResponse response,
                                RedirectAttributes redirectAttributes) {
         try {
             User user = userService.getCurrentUser(authentication.getName());
             userService.deleteOwnAccount(user.getId(), password);
-            redirectAttributes.addFlashAttribute("info", "Your account has been deleted successfully.");
-            return "redirect:/?logout=true";
+            // End the session so the deleted account isn't still "logged in"
+            new SecurityContextLogoutHandler().logout(request, response, authentication);
+            return "redirect:/?deleted=true";
         } catch (RuntimeException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
             return "redirect:/user/profile";

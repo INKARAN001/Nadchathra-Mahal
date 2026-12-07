@@ -5,22 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Contact Us - NADCHATHRA MAHAL</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <meta name="theme-color" content="#14213d">
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
-    <nav class="navbar">
-        <div class="container">
-            <div class="nav-brand">
-                <h1><a th:href="@{/}">NADCHATHRA MAHAL</a></h1>
-            </div>
-            <div class="nav-links">
-                <a th:href="@{/halls}">Our Halls</a>
-                <a th:href="@{/food-menu}">Food Menu</a>
-                <a th:href="@{/events}">Events</a>
-                <a th:href="@{/contact}">Contact Us</a>
-                <a th:href="@{/login}" class="btn btn-primary">Login</a>
-            </div>
-        </div>
-    </nav>
+    <nav th:replace="~{fragments/layout :: public('contact')}"></nav>
 
     <section class="page-header">
         <div class="container">
@@ -37,7 +27,7 @@
                     <h2>Send Us a Message</h2>
                     <p>Have questions? Fill out the form below and we'll get back to you shortly.</p>
                     
-                    <form class="contact-form" onsubmit="return handleContactSubmit(event)">
+                    <form class="contact-form" id="contactForm" data-no-loading>
                         <div class="form-group">
                             <label for="name">Full Name *</label>
                             <input type="text" id="name" name="name" required placeholder="Enter your full name">
@@ -73,11 +63,13 @@
                             <textarea id="message" name="message" rows="5" required placeholder="Tell us about your event requirements..."></textarea>
                         </div>
 
-                        <button type="submit" class="btn btn-primary btn-large">Send Message</button>
+                        <button type="submit" class="btn btn-primary btn-large">Send message</button>
+                        <small class="help-text">This opens your email app with your message ready to send to info@nadchathra.com.</small>
                     </form>
 
-                    <div id="contact-success-message" class="alert alert-success" style="display: none; margin-top: 1rem;">
-                        ✅ Thank you! Your message has been received. We'll contact you soon.
+                    <div id="contact-success-message" class="alert alert-info alert-static" style="display: none; margin-top: 1rem;" role="status">
+                        Your email app should now be open with your message. Just press <strong>Send</strong>.
+                        Nothing opened? Email us at <a href="mailto:info@nadchathra.com">info@nadchathra.com</a> or call <a href="tel:+94211234567">+94 21 123 4567</a>.
                     </div>
                 </div>
 
@@ -124,16 +116,6 @@
                             10:00 AM - 6:00 PM</p>
                         </div>
                     </div>
-
-                    <div class="contact-social">
-                        <h3>Follow Us</h3>
-                        <div class="social-links">
-                            <a href="#" class="social-link">Facebook</a>
-                            <a href="#" class="social-link">Instagram</a>
-                            <a href="#" class="social-link">Twitter</a>
-                            <a href="#" class="social-link">LinkedIn</a>
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>
@@ -144,7 +126,8 @@
             <h2>Find Us Here</h2>
             <div class="map-container">
                 <iframe 
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3806.6342779838596!2d78.3866!3d17.4249!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTfCsDI1JzI5LjYiTiA3OMKwMjMnMTEuOCJF!5e0!3m2!1sen!2sin!4v1234567890"
+                    title="Map showing NADCHATHRA MAHAL in Jaffna"
+                    src="https://maps.google.com/maps?q=Jaffna%2C%20Sri%20Lanka&amp;z=14&amp;output=embed"
                     width="100%" 
                     height="450" 
                     style="border:0;" 
@@ -198,32 +181,26 @@
         </div>
     </section>
 
-    <footer>
-        <div class="container">
-            <p>&copy; 2025 NADCHATHRA MAHAL. All rights reserved.</p>
-        </div>
-    </footer>
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
 
     <script>
-        function handleContactSubmit(event) {
+        // There is no server-side inbox, so hand the enquiry to the visitor's email app.
+        document.getElementById('contactForm').addEventListener('submit', function (event) {
             event.preventDefault();
-            
-            // Show success message
-            document.getElementById('contact-success-message').style.display = 'block';
-            
-            // Reset form
-            event.target.reset();
-            
-            // Scroll to success message
-            document.getElementById('contact-success-message').scrollIntoView({ behavior: 'smooth', block: 'center' });
-            
-            // Hide message after 5 seconds
-            setTimeout(function() {
-                document.getElementById('contact-success-message').style.display = 'none';
-            }, 5000);
-            
-            return false;
-        }
+            const f = event.target;
+            const eventType = f.eventType.options[f.eventType.selectedIndex];
+            const subject = 'Enquiry from ' + f.name.value + (f.eventType.value ? ' - ' + eventType.text : '');
+            const body = f.message.value + '\n\n' +
+                'Name: ' + f.name.value + '\n' +
+                'Email: ' + f.email.value + '\n' +
+                'Phone: ' + f.phone.value + '\n' +
+                (f.eventType.value ? 'Event type: ' + eventType.text + '\n' : '');
+            window.location.href = 'mailto:info@nadchathra.com?subject=' + encodeURIComponent(subject) +
+                '&body=' + encodeURIComponent(body);
+            const note = document.getElementById('contact-success-message');
+            note.style.display = 'block';
+            note.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
     </script>
 </body>
 </html>

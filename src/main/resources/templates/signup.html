@@ -3,66 +3,58 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign Up - NADCHATHRA MAHAL</title>
+    <title>Create account - NADCHATHRA MAHAL</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <meta name="theme-color" content="#14213d">
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <script th:src="@{/js/app.js}" defer></script>
     <!-- DEVELOPER: JADAVAN - User Registration Interface -->
 </head>
 <body>
-    <nav class="navbar">
-        <div class="container">
-            <div class="nav-brand">
-                <h1><a th:href="@{/}">NADCHATHRA MAHAL</a></h1>
-            </div>
-        </div>
-    </nav>
+    <nav th:replace="~{fragments/layout :: public('signup')}"></nav>
 
-    <div class="auth-container">
+    <main class="auth-container">
         <div class="auth-card">
-            <h2>Create Your Account</h2>
-            
-            <div th:if="${error}" class="alert alert-error">
-                <span th:text="${error}"></span>
-            </div>
+            <h2>Create your account</h2>
+            <p class="auth-subtitle">Book halls, choose menus and track everything online.</p>
+
+            <div th:if="${error}" class="alert alert-error"><span th:text="${error}"></span></div>
 
             <form th:action="@{/signup}" method="post">
                 <div class="form-group">
-                    <label for="name">Full Name</label>
-                    <input type="text" id="name" name="name" required 
-                           placeholder="Enter your full name">
+                    <label for="name">Full name</label>
+                    <input type="text" id="name" name="name" required autocomplete="name"
+                           placeholder="e.g. Priya Kumar">
                 </div>
 
                 <div class="form-group">
                     <label for="email">Email</label>
-                    <input type="email" id="email" name="email" required 
-                           placeholder="Enter your email">
+                    <input type="email" id="email" name="email" required autocomplete="email"
+                           placeholder="you@example.com">
                 </div>
 
                 <div class="form-group">
-                    <label for="phone">Phone Number</label>
-                    <input type="tel" id="phone" name="phone" required 
-                           placeholder="Enter your phone number">
+                    <label for="phone">Phone number</label>
+                    <input type="tel" id="phone" name="phone" required autocomplete="tel" inputmode="tel"
+                           pattern="[0-9+\-\s]{9,20}" title="9-15 digits, e.g. 0771234567 or +94 77 123 4567"
+                           placeholder="e.g. 077 123 4567">
                 </div>
 
                 <div class="form-group">
                     <label for="password">Password</label>
-                    <input type="password" id="password" name="password" required 
-                           placeholder="Create a password">
+                    <input type="password" id="password" name="password" required minlength="6"
+                           autocomplete="new-password" placeholder="At least 6 characters">
                 </div>
 
-                <button type="submit" class="btn btn-primary btn-full">Sign Up</button>
+                <button type="submit" class="btn btn-primary btn-full btn-large">Create account</button>
             </form>
 
             <div class="auth-footer">
-                <p>Already have an account? <a th:href="@{/login}">Login</a></p>
+                <p>Already have an account? <a th:href="@{/login}">Sign in</a></p>
             </div>
         </div>
-    </div>
+    </main>
 
-    <footer>
-        <div class="container">
-            <p>&copy; 2025 NADCHATHRA MAHAL. All rights reserved.</p>
-        </div>
-    </footer>
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
 </html>
-

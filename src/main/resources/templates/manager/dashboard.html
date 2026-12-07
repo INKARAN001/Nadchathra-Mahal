@@ -5,59 +5,51 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manager Dashboard - NADCHATHRA MAHAL</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
-    <!-- DEVELOPER: SRIKARSAN - Manager Dashboard & Management Interface -->
+    <meta name="theme-color" content="#14213d">
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <script th:src="@{/js/app.js}" defer></script>
+    <!-- DEVELOPER: SRIKARSAN - Manager Dashboard -->
 </head>
 <body>
-    <nav class="navbar">
-        <div class="container">
-            <div class="nav-brand">
-                <h1><a th:href="@{/manager/dashboard}">NADCHATHRA MAHAL - Manager</a></h1>
-            </div>
-            <div class="nav-links">
-                <a th:href="@{/manager/dashboard}">Dashboard</a>
-                <a th:href="@{/manager/halls}">Halls</a>
-                <a th:href="@{/manager/foods}">Foods</a>
-                <form th:action="@{/logout}" method="post" style="display: inline;">
-                    <button type="submit" class="btn btn-secondary">Logout</button>
-                </form>
-            </div>
-        </div>
-    </nav>
+    <nav th:replace="~{fragments/layout :: manager('dashboard')}"></nav>
 
-    <div class="dashboard">
+    <main class="dashboard">
         <div class="container">
-            <h2>Manager Dashboard</h2>
-            <p>Manage halls, food items, and pricing</p>
-
-            <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin: 2rem 0;">
-                <div class="stat-card" style="background: #dbeafe; padding: 2rem; border-radius: 8px;">
-                    <h3>🏛️ Halls</h3>
-                    <p style="font-size: 2rem; font-weight: bold;" th:text="${hallCount}">0</p>
-                    <a th:href="@{/manager/halls}" class="btn btn-primary">Manage Halls</a>
+            <div class="dashboard-header">
+                <div>
+                    <h2>Manager dashboard</h2>
+                    <p>Keep halls and catering menus up to date for customers.</p>
                 </div>
-
-                <div class="stat-card" style="background: #fef3c7; padding: 2rem; border-radius: 8px;">
-                    <h3>🍽️ Food Items</h3>
-                    <p style="font-size: 2rem; font-weight: bold;" th:text="${foodCount}">0</p>
-                    <a th:href="@{/manager/foods}" class="btn btn-primary">Manage Foods</a>
+                <div class="header-actions">
+                    <a th:href="@{/manager/halls/new}" class="btn btn-secondary">＋ Add hall</a>
+                    <a th:href="@{/manager/foods/new}" class="btn btn-primary">＋ Add food item</a>
                 </div>
             </div>
 
-            <div class="quick-actions" style="margin: 2rem 0;">
-                <h3>Quick Actions</h3>
-                <div style="display: flex; gap: 1rem; margin-top: 1rem;">
-                    <a th:href="@{/manager/halls/new}" class="btn btn-primary">➕ Add New Hall</a>
-                    <a th:href="@{/manager/foods/new}" class="btn btn-primary">➕ Add New Food Item</a>
-                </div>
+            <div class="stats-grid">
+                <a th:href="@{/manager/halls}" class="stat-card">
+                    <div class="stat-label">🏛️ Halls</div>
+                    <div class="stat-value" th:text="${hallCount}">0</div>
+                    <span class="text-muted">Manage halls →</span>
+                </a>
+                <a th:href="@{/manager/foods}" class="stat-card">
+                    <div class="stat-label">🍽️ Food items</div>
+                    <div class="stat-value" th:text="${foodCount}">0</div>
+                    <span class="text-muted">Manage menus →</span>
+                </a>
+            </div>
+
+            <div class="section">
+                <div class="section-head"><h3>Tips</h3></div>
+                <ul style="margin-left: 1.2rem; color: var(--muted); display: grid; gap: .4rem;">
+                    <li>Set a hall or menu to <strong>Inactive</strong> to hide it from new bookings without deleting it.</li>
+                    <li>Hall capacity limits how many guests customers can book.</li>
+                    <li>Menu prices apply to new bookings and edits; existing totals are kept.</li>
+                </ul>
             </div>
         </div>
-    </div>
+    </main>
 
-    <footer>
-        <div class="container">
-            <p>&copy; 2025 NADCHATHRA MAHAL System. All rights reserved.</p>
-        </div>
-    </footer>
+    <footer th:replace="~{fragments/layout :: appfooter}"></footer>
 </body>
 </html>
-

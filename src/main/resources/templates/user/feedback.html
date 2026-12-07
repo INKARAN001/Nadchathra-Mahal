@@ -5,46 +5,43 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Give Feedback - NADCHATHRA MAHAL</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <meta name="theme-color" content="#14213d">
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
-    <nav class="navbar">
-        <div class="container">
-            <div class="nav-brand">
-                <h1><a th:href="@{/user/dashboard}">NADCHATHRA MAHAL</a></h1>
-            </div>
-            <div class="nav-links">
-                <a th:href="@{/user/dashboard}" class="btn btn-secondary">Back to Dashboard</a>
-            </div>
-        </div>
-    </nav>
+    <nav th:replace="~{fragments/layout :: user('feedback')}"></nav>
 
     <div class="booking-container">
         <div class="container">
             <div class="booking-card">
-                <h2>Share Your Feedback</h2>
-                <p style="color: #6b7280; margin-bottom: 2rem;">We value your opinion! Let us know about your experience.</p>
-                
+                <h2>Share your feedback</h2>
+                <p style="margin-bottom: 1.5rem;">How was your experience? Approved feedback may be featured on our website.</p>
+
+                <div th:if="${error}" class="alert alert-error"><span th:text="${error}"></span></div>
+
                 <form th:action="@{/user/feedback}" method="post">
                     <div class="form-group">
-                        <label for="message">Your Feedback *</label>
-                        <textarea id="message" name="message" rows="6" required 
-                                  placeholder="Tell us about your experience..."></textarea>
+                        <label for="message">Your feedback *</label>
+                        <textarea id="message" name="message" rows="6" required minlength="5" maxlength="1000"
+                                  placeholder="Tell us about the venue, food and service…"></textarea>
+                        <small><span id="charCount">0</span> / 1000 characters</small>
                     </div>
 
                     <div class="booking-actions">
                         <a th:href="@{/user/dashboard}" class="btn btn-secondary">Cancel</a>
-                        <button type="submit" class="btn btn-primary">Submit Feedback</button>
+                        <button type="submit" class="btn btn-primary">Send feedback</button>
                     </div>
                 </form>
             </div>
         </div>
     </div>
 
-    <footer>
-        <div class="container">
-            <p>&copy; 2025 NADCHATHRA MAHAL System. All rights reserved.</p>
-        </div>
-    </footer>
+    <footer th:replace="~{fragments/layout :: appfooter}"></footer>
+    <script>
+        const fb = document.getElementById('message');
+        fb.addEventListener('input', () => { document.getElementById('charCount').textContent = fb.value.length; });
+    </script>
 </body>
 </html>
 

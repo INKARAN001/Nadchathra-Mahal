@@ -5,79 +5,64 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manage Feedbacks - NADCHATHRA MAHAL</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <meta name="theme-color" content="#14213d">
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
-    <nav class="navbar">
-        <div class="container">
-            <div class="nav-brand">
-                <h1><a th:href="@{/}">NADCHATHRA MAHAL</a></h1>
-            </div>
-            <div class="nav-links">
-                <a th:href="@{/admin/dashboard}" class="btn btn-secondary">Bookings</a>
-                <a th:href="@{/admin/users}" class="btn btn-secondary">Manage Users</a>
-                <form th:action="@{/logout}" method="post" style="display: inline;">
-                    <button type="submit" class="btn btn-secondary">Logout</button>
-                </form>
-            </div>
-        </div>
-    </nav>
+    <nav th:replace="~{fragments/layout :: admin('feedbacks')}"></nav>
 
-    <div class="dashboard">
+    <main class="dashboard">
         <div class="container">
             <div class="dashboard-header">
-                <h2>Manage Feedbacks</h2>
-                <p>Review and approve customer feedbacks</p>
+                <div>
+                    <h2>Customer feedback</h2>
+                    <p>Approved feedback is shown as a testimonial on the home page.</p>
+                </div>
             </div>
 
-            <div th:if="${success}" class="alert alert-success">
-                <span th:text="${success}"></span>
-            </div>
+            <div th:if="${success}" class="alert alert-success"><span th:text="${success}"></span></div>
+            <div th:if="${error}" class="alert alert-error"><span th:text="${error}"></span></div>
 
             <div class="section">
-                <h3>Customer Feedbacks</h3>
-                
-                <div th:if="${feedbacks.isEmpty()}" style="text-align: center; padding: 3rem; color: #6b7280;">
-                    <p style="font-size: 1.1rem;">No feedbacks yet.</p>
+                <div th:if="${feedbacks.isEmpty()}" class="empty-state">
+                    <div class="empty-icon">💬</div>
+                    <h4>No feedback yet</h4>
+                    <p>Feedback submitted by customers will appear here for review.</p>
                 </div>
 
-                <div th:if="${!feedbacks.isEmpty()}" style="display: grid; gap: 1.5rem;">
-                    <div th:each="feedback : ${feedbacks}" style="padding: 1.5rem; background: #f9fafb; border-radius: 8px; border: 1px solid #e5e7eb;">
-                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                <div th:if="${!feedbacks.isEmpty()}" class="feedback-list">
+                    <article th:each="feedback : ${feedbacks}" class="feedback-card">
+                        <div class="feedback-top">
                             <div>
-                                <h4 style="font-size: 1.1rem; color: #1f2937; margin-bottom: 0.3rem;" th:text="${feedback.user.name}"></h4>
-                                <small style="color: #6b7280;" th:text="${feedback.user.email}"></small>
+                                <h4 th:text="${feedback.user.name}"></h4>
+                                <small th:text="${feedback.user.email}"></small>
                             </div>
-                            <span class="badge" 
+                            <span class="badge"
                                   th:classappend="${feedback.approved ? 'badge-accepted' : 'badge-pending'}"
-                                  th:text="${feedback.approved ? 'Approved' : 'Pending'}"></span>
+                                  th:text="${feedback.approved ? 'Published' : 'Awaiting review'}"></span>
                         </div>
-                        <p style="color: #4b5563; margin-bottom: 1rem; line-height: 1.6;" th:text="${feedback.message}"></p>
-                        <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <small style="color: #9ca3af;" th:text="${#temporals.format(feedback.createdAt, 'dd MMM yyyy HH:mm')}"></small>
+                        <p class="feedback-text" th:text="${feedback.message}"></p>
+                        <div class="feedback-bottom">
+                            <small th:text="${#temporals.format(feedback.createdAt, 'dd MMM yyyy, HH:mm')}"></small>
                             <div class="action-buttons">
-                                <form th:if="${!feedback.approved}" 
-                                      th:action="@{/admin/feedback/approve/{id}(id=${feedback.id})}" 
-                                      method="post" style="display: inline;">
-                                    <button type="submit" class="btn btn-success btn-small">✓ Approve</button>
+                                <form th:if="${!feedback.approved}"
+                                      th:action="@{/admin/feedback/approve/{id}(id=${feedback.id})}" method="post">
+                                    <button type="submit" class="btn btn-success btn-small">Approve &amp; publish</button>
                                 </form>
-                                <form th:if="${feedback.approved}" 
-                                      th:action="@{/admin/feedback/disapprove/{id}(id=${feedback.id})}" 
-                                      method="post" style="display: inline;">
-                                    <button type="submit" class="btn btn-warning btn-small">✗ Remove</button>
+                                <form th:if="${feedback.approved}"
+                                      th:action="@{/admin/feedback/disapprove/{id}(id=${feedback.id})}" method="post">
+                                    <button type="submit" class="btn btn-secondary btn-small">Hide from website</button>
                                 </form>
                             </div>
                         </div>
-                    </div>
+                    </article>
                 </div>
             </div>
         </div>
-    </div>
+    </main>
 
-    <footer>
-        <div class="container">
-            <p>&copy; 2025 NADCHATHRA MAHAL System. All rights reserved.</p>
-        </div>
-    </footer>
+    <footer th:replace="~{fragments/layout :: appfooter}"></footer>
 </body>
 </html>
 

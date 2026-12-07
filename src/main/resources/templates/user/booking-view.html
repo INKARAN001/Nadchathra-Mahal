@@ -5,158 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Booking Details - NADCHATHRA MAHAL</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
-    <style>
-        .booking-detail-container {
-            max-width: 900px;
-            margin: 2rem auto;
-            padding: 2rem;
-        }
-        
-        .booking-detail-card {
-            background: white;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            padding: 2rem;
-            margin-bottom: 2rem;
-        }
-        
-        .booking-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 2rem;
-            padding-bottom: 1rem;
-            border-bottom: 2px solid #f3f4f6;
-        }
-        
-        .booking-id {
-            font-size: 0.9rem;
-            color: #6b7280;
-        }
-        
-        .detail-section {
-            margin-bottom: 2rem;
-        }
-        
-        .detail-section h3 {
-            color: #374151;
-            margin-bottom: 1rem;
-            font-size: 1.1rem;
-            border-bottom: 1px solid #e5e7eb;
-            padding-bottom: 0.5rem;
-        }
-        
-        .detail-grid {
-            display: grid;
-            grid-template-columns: 200px 1fr;
-            gap: 1rem;
-            margin-bottom: 1rem;
-        }
-        
-        .detail-label {
-            font-weight: 600;
-            color: #374151;
-        }
-        
-        .detail-value {
-            color: #6b7280;
-        }
-        
-        .action-buttons {
-            display: flex;
-            gap: 1rem;
-            margin-top: 2rem;
-        }
-        
-        .btn-edit {
-            background-color: #3b82f6;
-            color: white;
-        }
-        
-        .btn-edit:hover {
-            background-color: #2563eb;
-        }
-        
-        .btn-cancel {
-            background-color: #ef4444;
-            color: white;
-        }
-        
-        .btn-cancel:hover {
-            background-color: #dc2626;
-        }
-        
-        .status-card {
-            background: #f0f9ff;
-            border: 1px solid #bfdbfe;
-            border-radius: 6px;
-            padding: 1rem;
-            margin-bottom: 1.5rem;
-        }
-        
-        .status-card.pending {
-            background: #fef3c7;
-            border-color: #fde047;
-        }
-        
-        .status-card.accepted {
-            background: #dcfce7;
-            border-color: #86efac;
-        }
-        
-        .status-card.rejected {
-            background: #fee2e2;
-            border-color: #fca5a5;
-        }
-        
-        .cancel-modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.5);
-            z-index: 1000;
-            align-items: center;
-            justify-content: center;
-        }
-        
-        .cancel-modal.active {
-            display: flex;
-        }
-        
-        .modal-content {
-            background: white;
-            padding: 2rem;
-            border-radius: 8px;
-            max-width: 500px;
-            width: 90%;
-        }
-        
-        .modal-actions {
-            display: flex;
-            gap: 1rem;
-            justify-content: flex-end;
-            margin-top: 1.5rem;
-        }
-    </style>
+    <meta name="theme-color" content="#14213d">
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
-    <nav class="navbar">
-        <div class="container">
-            <div class="nav-brand">
-                <h1><a th:href="@{/}">NADCHATHRA MAHAL</a></h1>
-            </div>
-            <div class="nav-links">
-                <a th:href="@{/user/dashboard}">Dashboard</a>
-                <a th:href="@{/user/profile}">My Profile</a>
-                <form th:action="@{/logout}" method="post" style="display: inline;">
-                    <button type="submit" class="btn btn-secondary">Logout</button>
-                </form>
-            </div>
-        </div>
-    </nav>
+    <nav th:replace="~{fragments/layout :: user('dashboard')}"></nav>
 
     <div class="booking-detail-container">
         <div class="booking-detail-card">
@@ -182,8 +36,14 @@
             </div>
 
             <div th:if="${booking.bookingDetails.bookingStatus == 'ACCEPTED'}" class="status-card accepted">
-                <strong>✅ Booking Accepted</strong>
-                <p style="margin: 0.5rem 0 0 0;">Your booking has been confirmed! Please proceed with payment.</p>
+                <strong>✅ Booking accepted</strong>
+                <p style="margin: 0.5rem 0 0 0;" th:if="${booking.bookingDetails.paymentType == 'CARD'}">The venue approved your request. Pay online to confirm the date.</p>
+                <p style="margin: 0.5rem 0 0 0;" th:if="${booking.bookingDetails.paymentType == 'CASH'}">The venue approved your request. Please pay at the venue office to confirm the date.</p>
+            </div>
+
+            <div th:if="${booking.bookingDetails.bookingStatus == 'BOOKED'}" class="status-card booked">
+                <strong>🎉 Confirmed</strong>
+                <p style="margin: 0.5rem 0 0 0;">Payment received – your date is reserved. We look forward to hosting you!</p>
             </div>
 
             <div th:if="${booking.bookingDetails.bookingStatus == 'REJECTED'}" class="status-card rejected">
@@ -251,7 +111,7 @@
             <div class="action-buttons">
                 <a th:href="@{/user/dashboard}" class="btn btn-secondary">← Back to Dashboard</a>
                 
-                <div style="flex: 1;"></div>
+                
                 
                 <a th:if="${canEdit}" 
                    th:href="@{/user/booking/edit/{id}(id=${booking.id})}" 
@@ -267,8 +127,8 @@
                 
                 <a th:if="${booking.bookingDetails.bookingStatus == 'ACCEPTED' && booking.bookingDetails.paymentStatus == 'PENDING' && booking.bookingDetails.paymentType == 'CARD'}" 
                    th:href="@{/user/booking/payment-gateway/{id}(id=${booking.id})}" 
-                   class="btn btn-primary">
-                    💳 Pay Now
+                   class="btn btn-gold">
+                    💳 Pay now
                 </a>
             </div>
         </div>
@@ -289,11 +149,7 @@
         </div>
     </div>
 
-    <footer>
-        <div class="container">
-            <p>&copy; 2025 NADCHATHRA MAHAL System. All rights reserved.</p>
-        </div>
-    </footer>
+    <footer th:replace="~{fragments/layout :: appfooter}"></footer>
 
     <script>
         function showCancelModal() {

@@ -5,22 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Events We Host - NADCHATHRA MAHAL</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <meta name="theme-color" content="#14213d">
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
-    <nav class="navbar">
-        <div class="container">
-            <div class="nav-brand">
-                <h1><a th:href="@{/}">NADCHATHRA MAHAL</a></h1>
-            </div>
-            <div class="nav-links">
-                <a th:href="@{/halls}">Our Halls</a>
-                <a th:href="@{/food-menu}">Food Menu</a>
-                <a th:href="@{/events}">Events</a>
-                <a th:href="@{/contact}">Contact Us</a>
-                <a th:href="@{/login}" class="btn btn-primary">Login</a>
-            </div>
-        </div>
-    </nav>
+    <nav th:replace="~{fragments/layout :: public('events')}"></nav>
 
     <section class="page-header">
         <div class="container">
@@ -277,10 +267,6 @@
         </div>
     </section>
 
-    <footer>
-        <div class="container">
-            <p>&copy; 2025 NADCHATHRA MAHAL. All rights reserved.</p>
-        </div>
-    </footer>
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
 </html>

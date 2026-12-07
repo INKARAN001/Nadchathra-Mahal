@@ -5,119 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Profile - NADCHATHRA MAHAL</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
-    <style>
-        .profile-container {
-            max-width: 800px;
-            margin: 2rem auto;
-            padding: 2rem;
-        }
-        
-        .profile-card {
-            background: white;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            padding: 2rem;
-            margin-bottom: 2rem;
-        }
-        
-        .profile-header {
-            margin-bottom: 2rem;
-            padding-bottom: 1rem;
-            border-bottom: 2px solid #f3f4f6;
-        }
-        
-        .profile-header h2 {
-            margin-bottom: 0.5rem;
-        }
-        
-        .form-group {
-            margin-bottom: 1.5rem;
-        }
-        
-        .form-group label {
-            display: block;
-            font-weight: 600;
-            color: #374151;
-            margin-bottom: 0.5rem;
-        }
-        
-        .form-group input {
-            width: 100%;
-            padding: 0.75rem;
-            border: 1px solid #d1d5db;
-            border-radius: 6px;
-            font-size: 1rem;
-        }
-        
-        .form-group input:focus {
-            outline: none;
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-        }
-        
-        .form-group input:disabled {
-            background-color: #f3f4f6;
-            color: #9ca3af;
-            cursor: not-allowed;
-        }
-        
-        .form-group .help-text {
-            font-size: 0.875rem;
-            color: #6b7280;
-            margin-top: 0.25rem;
-        }
-        
-        .form-actions {
-            display: flex;
-            gap: 1rem;
-            margin-top: 2rem;
-        }
-        
-        .section-divider {
-            margin: 2.5rem 0;
-            border-top: 2px solid #f3f4f6;
-            padding-top: 2rem;
-        }
-        
-        .password-section h3 {
-            color: #374151;
-            margin-bottom: 1rem;
-        }
-        
-        .password-requirements {
-            background: #f0f9ff;
-            border: 1px solid #bfdbfe;
-            border-radius: 6px;
-            padding: 1rem;
-            margin-bottom: 1.5rem;
-        }
-        
-        .password-requirements ul {
-            margin: 0;
-            padding-left: 1.5rem;
-            color: #1e40af;
-        }
-        
-        .password-requirements li {
-            margin: 0.25rem 0;
-        }
-    </style>
+    <meta name="theme-color" content="#14213d">
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <script th:src="@{/js/app.js}" defer>    document.getElementById('confirmPassword').addEventListener('input', function () { this.setCustomValidity(''); });
+    </script>
 </head>
 <body>
-    <nav class="navbar">
-        <div class="container">
-            <div class="nav-brand">
-                <h1><a th:href="@{/}">NADCHATHRA MAHAL</a></h1>
-            </div>
-            <div class="nav-links">
-                <a th:href="@{/user/dashboard}">Dashboard</a>
-                <span>Welcome, <span th:text="${user.name}"></span></span>
-                <form th:action="@{/logout}" method="post" style="display: inline;">
-                    <button type="submit" class="btn btn-secondary">Logout</button>
-                </form>
-            </div>
-        </div>
-    </nav>
+    <nav th:replace="~{fragments/layout :: user('profile')}"></nav>
 
     <div class="profile-container">
         <div th:if="${success}" class="alert alert-success">
@@ -149,13 +43,13 @@
 
                 <div class="form-group">
                     <label for="phone">Phone Number *</label>
-                    <input type="tel" id="phone" name="phone" th:value="${user.phone}" required pattern="[0-9]{10}" maxlength="10">
-                    <div class="help-text">Enter 10-digit phone number</div>
+                    <input type="tel" id="phone" name="phone" th:value="${user.phone}" required pattern="[0-9+\-\s]{9,20}" title="9-15 digits, e.g. 0771234567 or +94 77 123 4567" maxlength="20" inputmode="tel" autocomplete="tel">
+                    <div class="help-text">e.g. 0771234567 or +94 77 123 4567</div>
                 </div>
 
                 <div class="form-actions">
-                    <button type="submit" class="btn btn-primary">💾 Save Changes</button>
                     <a th:href="@{/user/profile}" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Save changes</button>
                 </div>
             </form>
         </div>
@@ -176,32 +70,28 @@
                 <form th:action="@{/user/profile/change-password}" method="post">
                     <div class="form-group">
                         <label for="currentPassword">Current Password *</label>
-                        <input type="password" id="currentPassword" name="currentPassword" required>
+                        <input type="password" id="currentPassword" name="currentPassword" required autocomplete="current-password">
                     </div>
 
                     <div class="form-group">
                         <label for="newPassword">New Password *</label>
-                        <input type="password" id="newPassword" name="newPassword" required minlength="6">
+                        <input type="password" id="newPassword" name="newPassword" required minlength="6" autocomplete="new-password">
                     </div>
 
                     <div class="form-group">
                         <label for="confirmPassword">Confirm New Password *</label>
-                        <input type="password" id="confirmPassword" name="confirmPassword" required minlength="6">
+                        <input type="password" id="confirmPassword" name="confirmPassword" required minlength="6" autocomplete="new-password">
                     </div>
 
                     <div class="form-actions">
-                        <button type="submit" class="btn btn-primary">🔑 Change Password</button>
+                        <button type="submit" class="btn btn-primary">Update password</button>
                     </div>
                 </form>
             </div>
         </div>
     </div>
 
-    <footer>
-        <div class="container">
-            <p>&copy; 2025 NADCHATHRA MAHAL System. All rights reserved.</p>
-        </div>
-    </footer>
+    <footer th:replace="~{fragments/layout :: appfooter}"></footer>
 
     <script>
         // Client-side password validation
@@ -211,20 +101,18 @@
             
             if (newPassword !== confirmPassword) {
                 e.preventDefault();
-                alert('New passwords do not match!');
-                return false;
-            }
-            
-            if (newPassword.length < 6) {
-                e.preventDefault();
-                alert('Password must be at least 6 characters long!');
+                document.getElementById('confirmPassword').setCustomValidity('Passwords do not match'); this.reportValidity();
                 return false;
             }
         });
 
         // Phone number validation
         document.getElementById('phone').addEventListener('input', function(e) {
-            this.value = this.value.replace(/[^0-9]/g, '');
+            this.value = this.value.replace(/[^0-9+\-\s]/g, '');
+        });
+
+        document.getElementById('confirmPassword').addEventListener('input', function () {
+            this.setCustomValidity('');
         });
     </script>
 </body>

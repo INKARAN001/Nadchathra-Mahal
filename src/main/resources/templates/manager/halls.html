@@ -5,23 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manage Halls - NADCHATHRA MAHAL</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <meta name="theme-color" content="#14213d">
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
-    <nav class="navbar">
-        <div class="container">
-            <div class="nav-brand">
-                <h1><a th:href="@{/manager/dashboard}">NADCHATHRA MAHAL - Manager</a></h1>
-            </div>
-            <div class="nav-links">
-                <a th:href="@{/manager/dashboard}">Dashboard</a>
-                <a th:href="@{/manager/halls}" class="active">Halls</a>
-                <a th:href="@{/manager/foods}">Foods</a>
-                <form th:action="@{/logout}" method="post" style="display: inline;">
-                    <button type="submit" class="btn btn-secondary">Logout</button>
-                </form>
-            </div>
-        </div>
-    </nav>
+    <nav th:replace="~{fragments/layout :: manager('halls')}"></nav>
 
     <div class="dashboard">
         <div class="container">
@@ -74,7 +63,7 @@
                                        class="btn btn-primary btn-small">✏️ Edit</a>
                                     <form th:action="@{/manager/halls/delete/{id}(id=${hall.id})}" 
                                           method="post" style="display: inline;"
-                                          onsubmit="return confirm('Are you sure you want to delete this hall?');">
+                                          data-confirm="Are you sure you want to delete this hall?">
                                         <button type="submit" class="btn btn-danger btn-small">🗑️ Delete</button>
                                     </form>
                                 </div>
@@ -86,11 +75,7 @@
         </div>
     </div>
 
-    <footer>
-        <div class="container">
-            <p>&copy; 2025 NADCHATHRA MAHAL System. All rights reserved.</p>
-        </div>
-    </footer>
+    <footer th:replace="~{fragments/layout :: appfooter}"></footer>
 </body>
 </html>
 

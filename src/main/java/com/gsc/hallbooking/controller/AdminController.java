@@ -1,15 +1,17 @@
 package com.gsc.hallbooking.controller;
 
+import com.gsc.hallbooking.entity.Booking;
+import com.gsc.hallbooking.entity.User;
 import com.gsc.hallbooking.service.BookingService;
 import com.gsc.hallbooking.service.FeedbackService;
 import com.gsc.hallbooking.service.MessageService;
 import com.gsc.hallbooking.service.UserService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import org.springframework.security.core.Authentication;
 
 import java.util.List;
 
@@ -21,204 +23,208 @@ import java.util.List;
 @RequestMapping("/admin")
 @RequiredArgsConstructor
 public class AdminController {
-    
+
     private final BookingService bookingService;
     private final FeedbackService feedbackService;
     private final UserService userService;
     private final MessageService messageService;
-    
+
+    /** Runs an action and turns the outcome into a flash message instead of an error page. */
+    private static void attempt(Runnable action, String successMessage, RedirectAttributes redirectAttributes) {
+        try {
+            action.run();
+            redirectAttributes.addFlashAttribute("success", successMessage);
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+    }
+
+    // ========== BOOKINGS ==========
+
     @GetMapping("/dashboard")
     public String dashboard(Model model) {
-        model.addAttribute("bookings", bookingService.getAllBookings());
+        List<Booking> bookings = bookingService.getAllBookings();
+        model.addAttribute("bookings", bookings);
+        model.addAttribute("pendingCount", countStatus(bookings, "PENDING"));
+        model.addAttribute("acceptedCount", countStatus(bookings, "ACCEPTED"));
+        model.addAttribute("bookedCount", countStatus(bookings, "BOOKED"));
         return "admin/dashboard";
     }
-    
+
+    private static long countStatus(List<Booking> bookings, String status) {
+        return bookings.stream()
+                .filter(b -> b.getBookingDetails() != null && status.equals(b.getBookingDetails().getBookingStatus()))
+                .count();
+    }
+
     @PostMapping("/booking/accept/{id}")
     public String acceptBooking(@PathVariable Long id, RedirectAttributes redirectAttributes) {
-        bookingService.acceptBooking(id);
-        redirectAttributes.addFlashAttribute("success", "Booking accepted successfully!");
+        attempt(() -> bookingService.acceptBooking(id),
+                "Booking accepted. Other pending requests for the same hall and date were declined automatically.",
+                redirectAttributes);
         return "redirect:/admin/dashboard";
     }
-    
+
     @PostMapping("/booking/reject/{id}")
     public String rejectBooking(@PathVariable Long id, RedirectAttributes redirectAttributes) {
-        bookingService.rejectBooking(id);
-        redirectAttributes.addFlashAttribute("success", "Booking rejected successfully!");
+        attempt(() -> bookingService.rejectBooking(id), "Booking rejected.", redirectAttributes);
         return "redirect:/admin/dashboard";
     }
-    
+
     @PostMapping("/booking/mark-paid/{id}")
     public String markAsPaid(@PathVariable Long id, RedirectAttributes redirectAttributes) {
-        bookingService.markPaymentAsPaid(id);
-        redirectAttributes.addFlashAttribute("success", "Payment marked as paid!");
+        attempt(() -> bookingService.markPaymentAsPaid(id), "Payment recorded - the booking is confirmed.", redirectAttributes);
         return "redirect:/admin/dashboard";
     }
-    
+
+    // ========== FEEDBACK ==========
+
     @GetMapping("/feedbacks")
     public String feedbacks(Model model) {
         model.addAttribute("feedbacks", feedbackService.getAllFeedbacks());
         return "admin/feedbacks";
     }
-    
+
     @PostMapping("/feedback/approve/{id}")
     public String approveFeedback(@PathVariable Long id, RedirectAttributes redirectAttributes) {
-        feedbackService.approveFeedback(id);
-        redirectAttributes.addFlashAttribute("success", "Feedback approved!");
+        attempt(() -> feedbackService.approveFeedback(id), "Feedback approved - it now appears on the home page.", redirectAttributes);
         return "redirect:/admin/feedbacks";
     }
-    
+
     @PostMapping("/feedback/disapprove/{id}")
     public String disapproveFeedback(@PathVariable Long id, RedirectAttributes redirectAttributes) {
-        feedbackService.disapproveFeedback(id);
-        redirectAttributes.addFlashAttribute("success", "Feedback disapproved!");
+        attempt(() -> feedbackService.disapproveFeedback(id), "Feedback hidden from the website.", redirectAttributes);
         return "redirect:/admin/feedbacks";
     }
-    
+
+    // ========== USERS ==========
+
     @GetMapping("/users")
     public String manageUsers(Model model) {
-        List<com.gsc.hallbooking.entity.User> users = userService.getAllUsers();
+        List<User> users = userService.getAllUsers();
         model.addAttribute("users", users);
-        
-        // Calculate statistics
-        long activeUsers = users.stream().filter(com.gsc.hallbooking.entity.User::getEnabled).count();
-        long disabledUsers = users.stream().filter(u -> !u.getEnabled()).count();
-        long adminUsers = users.stream().filter(u -> "ADMIN".equals(u.getRole())).count();
-        
         model.addAttribute("totalUsers", users.size());
-        model.addAttribute("activeUsers", activeUsers);
-        model.addAttribute("disabledUsers", disabledUsers);
-        model.addAttribute("adminUsers", adminUsers);
-        
+        model.addAttribute("activeUsers", users.stream().filter(u -> Boolean.TRUE.equals(u.getEnabled())).count());
+        model.addAttribute("disabledUsers", users.stream().filter(u -> !Boolean.TRUE.equals(u.getEnabled())).count());
+        model.addAttribute("adminUsers", users.stream().filter(u -> "ADMIN".equals(u.getRole())).count());
         return "admin/users";
     }
-    
+
     @PostMapping("/user/toggle-status/{id}")
     public String toggleUserStatus(@PathVariable Long id, RedirectAttributes redirectAttributes) {
-        try {
-            userService.toggleUserStatus(id);
-            redirectAttributes.addFlashAttribute("success", "User status updated successfully!");
-        } catch (RuntimeException e) {
-            redirectAttributes.addFlashAttribute("error", e.getMessage());
-        }
+        attempt(() -> userService.toggleUserStatus(id), "User status updated.", redirectAttributes);
         return "redirect:/admin/users";
     }
-    
+
     @PostMapping("/user/delete/{id}")
     public String deleteUser(@PathVariable Long id, RedirectAttributes redirectAttributes) {
-        try {
-            userService.deleteUser(id);
-            redirectAttributes.addFlashAttribute("success", "User deleted successfully!");
-        } catch (RuntimeException e) {
-            redirectAttributes.addFlashAttribute("error", e.getMessage());
-        }
+        attempt(() -> userService.deleteUser(id), "User deleted.", redirectAttributes);
         return "redirect:/admin/users";
     }
-    
+
     // ========== MESSAGING SYSTEM ==========
-    
+
+    /** Only customer accounts can receive direct messages. */
+    private List<User> customers() {
+        return messageService.getAllUsers().stream()
+                .filter(u -> "USER".equals(u.getRole()))
+                .toList();
+    }
+
     @GetMapping("/messages")
     public String messages(Model model) {
-        model.addAttribute("users", messageService.getAllUsers());
         model.addAttribute("messages", messageService.getAllMessages());
         return "admin/messages";
     }
-    
+
     @GetMapping("/messages/send")
     public String sendMessageForm(Model model) {
-        model.addAttribute("users", messageService.getAllUsers());
+        model.addAttribute("users", customers());
         return "admin/send-message";
     }
-    
+
     @PostMapping("/messages/send-broadcast")
     public String sendBroadcastMessage(@RequestParam String subject,
+                                       @RequestParam String content,
+                                       Authentication authentication,
+                                       RedirectAttributes redirectAttributes) {
+        if (subject.isBlank() || content.isBlank()) {
+            redirectAttributes.addFlashAttribute("error", "Please enter a subject and a message.");
+            return "redirect:/admin/messages/send";
+        }
+        attempt(() -> {
+            User admin = userService.getCurrentUser(authentication.getName());
+            messageService.sendBroadcastMessage(admin, subject.trim(), content.trim());
+        }, "Broadcast sent to all customers.", redirectAttributes);
+        return "redirect:/admin/messages";
+    }
+
+    @PostMapping("/messages/send-direct")
+    public String sendDirectMessage(@RequestParam(required = false) Long recipientId,
+                                    @RequestParam String subject,
                                     @RequestParam String content,
                                     Authentication authentication,
                                     RedirectAttributes redirectAttributes) {
-        try {
-            String adminEmail = authentication.getName();
-            com.gsc.hallbooking.entity.User admin = userService.getCurrentUser(adminEmail);
-            messageService.sendBroadcastMessage(admin, subject, content);
-            redirectAttributes.addFlashAttribute("success", "Broadcast message sent to all users!");
-        } catch (RuntimeException e) {
-            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        if (recipientId == null) {
+            redirectAttributes.addFlashAttribute("error", "Please choose who should receive the message.");
+            return "redirect:/admin/messages/send?tab=direct";
         }
+        if (subject.isBlank() || content.isBlank()) {
+            redirectAttributes.addFlashAttribute("error", "Please enter a subject and a message.");
+            return "redirect:/admin/messages/send?tab=direct";
+        }
+        attempt(() -> {
+            User admin = userService.getCurrentUser(authentication.getName());
+            messageService.sendDirectMessage(admin, recipientId, subject.trim(), content.trim());
+        }, "Message sent.", redirectAttributes);
         return "redirect:/admin/messages";
     }
-    
-    @PostMapping("/messages/send-direct")
-    public String sendDirectMessage(@RequestParam Long recipientId,
-                                 @RequestParam String subject,
-                                 @RequestParam String content,
-                                 Authentication authentication,
-                                 RedirectAttributes redirectAttributes) {
-        try {
-            String adminEmail = authentication.getName();
-            com.gsc.hallbooking.entity.User admin = userService.getCurrentUser(adminEmail);
-            messageService.sendDirectMessage(admin, recipientId, subject, content);
-            redirectAttributes.addFlashAttribute("success", "Direct message sent successfully!");
-        } catch (RuntimeException e) {
-            redirectAttributes.addFlashAttribute("error", e.getMessage());
-        }
-        return "redirect:/admin/messages";
-    }
-    
-    // READ - View specific message
+
     @GetMapping("/messages/view/{id}")
-    public String viewMessage(@PathVariable Long id, Model model) {
+    public String viewMessage(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
         try {
             model.addAttribute("message", messageService.getMessageById(id));
             return "admin/view-message";
         } catch (RuntimeException e) {
-            return "redirect:/admin/messages?error=" + e.getMessage();
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            return "redirect:/admin/messages";
         }
     }
-    
-    // UPDATE - Edit message form
+
     @GetMapping("/messages/edit/{id}")
-    public String editMessageForm(@PathVariable Long id, Model model) {
+    public String editMessageForm(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
         try {
             model.addAttribute("message", messageService.getMessageById(id));
-            model.addAttribute("users", messageService.getAllUsers());
             return "admin/edit-message";
         } catch (RuntimeException e) {
-            return "redirect:/admin/messages?error=" + e.getMessage();
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            return "redirect:/admin/messages";
         }
     }
-    
-    // UPDATE - Update message
+
     @PostMapping("/messages/update/{id}")
     public String updateMessage(@PathVariable Long id,
-                              @RequestParam String subject,
-                              @RequestParam String content,
-                              RedirectAttributes redirectAttributes) {
-        try {
-            messageService.updateMessage(id, subject, content);
-            redirectAttributes.addFlashAttribute("success", "Message updated successfully!");
-        } catch (RuntimeException e) {
-            redirectAttributes.addFlashAttribute("error", e.getMessage());
+                                @RequestParam String subject,
+                                @RequestParam String content,
+                                RedirectAttributes redirectAttributes) {
+        if (subject.isBlank() || content.isBlank()) {
+            redirectAttributes.addFlashAttribute("error", "Subject and message can't be empty.");
+            return "redirect:/admin/messages/edit/" + id;
         }
+        attempt(() -> messageService.updateMessage(id, subject.trim(), content.trim()), "Message updated.", redirectAttributes);
         return "redirect:/admin/messages";
     }
-    
-    // DELETE - Delete message
+
     @PostMapping("/messages/delete/{id}")
     public String deleteMessage(@PathVariable Long id, RedirectAttributes redirectAttributes) {
-        try {
-            messageService.deleteMessage(id);
-            redirectAttributes.addFlashAttribute("success", "Message deleted successfully!");
-        } catch (RuntimeException e) {
-            redirectAttributes.addFlashAttribute("error", e.getMessage());
-        }
+        attempt(() -> messageService.deleteMessage(id), "Message deleted.", redirectAttributes);
         return "redirect:/admin/messages";
     }
-    
-    // READ - Filter messages by type
+
     @GetMapping("/messages/filter")
     public String filterMessages(@RequestParam String type, Model model) {
-        model.addAttribute("users", messageService.getAllUsers());
         model.addAttribute("messages", messageService.getMessagesByType(type));
         model.addAttribute("filterType", type);
         return "admin/messages";
     }
 }
-

@@ -79,13 +79,10 @@ public class BookingService {
                                   String emailAddress, String hall, LocalDate bookingDate,
                                   String foodType, int peopleCount, String paymentType) {
         
-        if (peopleCount > 800) {
-            throw new RuntimeException("Maximum 800 people allowed");
-        }
-        
-        // Allow multiple bookings for same date/hall
-        // Admin will decide which one to accept
-        
+        // Multiple PENDING requests for the same hall/date are allowed (admin picks one),
+        // but a date that is already confirmed cannot be requested again.
+        validateBookingRequest(null, hall, bookingDate, foodType, peopleCount, paymentType);
+
         double totalAmount = calculateTotalAmount(foodType, peopleCount);
         
         // Create the booking first
@@ -143,6 +140,68 @@ public class BookingService {
         }
     }
     
+    /** Capacity of an active hall, or null if the hall doesn't exist / isn't bookable. */
+    public Integer getActiveHallCapacity(String hallName) {
+        return hallRepository.findByName(hallName)
+                .filter(h -> Boolean.TRUE.equals(h.getActive()))
+                .map(Hall::getCapacity)
+                .orElse(null);
+    }
+
+    /** Validates hall + date only (booking step 1). */
+    public void validateHallAndDate(Long excludeBookingId, String hall, LocalDate bookingDate) {
+        if (hall == null || hall.isBlank() || getActiveHallCapacity(hall) == null) {
+            throw new RuntimeException("Please choose one of the available halls.");
+        }
+        if (bookingDate == null) {
+            throw new RuntimeException("Please choose an event date.");
+        }
+        if (bookingDate.isBefore(LocalDate.now())) {
+            throw new RuntimeException("The event date can't be in the past.");
+        }
+        if (hasConfirmedBooking(excludeBookingId, hall, bookingDate)) {
+            throw new RuntimeException(hall + " is already confirmed for " + bookingDate + ". Please choose another date.");
+        }
+    }
+
+    private void validateBookingRequest(Long excludeBookingId, String hall, LocalDate bookingDate,
+                                        String foodType, int peopleCount, String paymentType) {
+        validateHallAndDate(excludeBookingId, hall, bookingDate);
+        Integer capacity = getActiveHallCapacity(hall);
+        if (peopleCount < 1) {
+            throw new RuntimeException("Please enter at least 1 guest.");
+        }
+        if (capacity != null && peopleCount > capacity) {
+            throw new RuntimeException(hall + " can host up to " + capacity + " guests.");
+        }
+        boolean menuAvailable = foodItemRepository.findByName(foodType)
+                .map(f -> Boolean.TRUE.equals(f.getActive()))
+                .orElse(false);
+        if (!menuAvailable) {
+            throw new RuntimeException("Please choose one of the available menus.");
+        }
+        if (!"CARD".equals(paymentType) && !"CASH".equals(paymentType)) {
+            throw new RuntimeException("Please choose a payment method.");
+        }
+    }
+
+    private boolean hasConfirmedBooking(Long excludeBookingId, String hall, LocalDate date) {
+        return bookingRepository.findAll().stream()
+                .filter(b -> excludeBookingId == null || !b.getId().equals(excludeBookingId))
+                .filter(b -> hall.equals(b.getHall()) && date.equals(b.getBookingDate()))
+                .anyMatch(b -> b.getBookingDetails() != null
+                        && ("ACCEPTED".equals(b.getBookingDetails().getBookingStatus())
+                            || "BOOKED".equals(b.getBookingDetails().getBookingStatus())));
+    }
+
+    private BookingDetails requireDetails(Booking booking) {
+        if (booking.getBookingDetails() != null) {
+            return booking.getBookingDetails();
+        }
+        return bookingDetailsRepository.findByBookingId(booking.getId())
+                .orElseThrow(() -> new RuntimeException("Booking details not found"));
+    }
+
     // READ - Get user bookings
     public List<Booking> getUserBookings(User user) {
         return bookingRepository.findByUserOrderByIdDesc(user);
@@ -162,10 +221,13 @@ public class BookingService {
     @Transactional
     public void acceptBooking(Long bookingId) {
         Booking booking = getBookingById(bookingId);
-        BookingDetails details = booking.getBookingDetails();
-        if (details == null) {
-            details = bookingDetailsRepository.findByBookingId(bookingId)
-                    .orElseThrow(() -> new RuntimeException("Booking details not found"));
+        BookingDetails details = requireDetails(booking);
+        if (!"PENDING".equals(details.getBookingStatus())) {
+            throw new RuntimeException("Only pending bookings can be accepted.");
+        }
+        if (hasConfirmedBooking(bookingId, booking.getHall(), booking.getBookingDate())) {
+            throw new RuntimeException(booking.getHall() + " is already confirmed for " + booking.getBookingDate()
+                    + ". Reject this request instead.");
         }
         details.setBookingStatus("ACCEPTED");
         bookingDetailsRepository.save(details);
@@ -200,10 +262,12 @@ public class BookingService {
     @Transactional
     public void rejectBooking(Long bookingId) {
         Booking booking = getBookingById(bookingId);
-        BookingDetails details = booking.getBookingDetails();
-        if (details == null) {
-            details = bookingDetailsRepository.findByBookingId(bookingId)
-                    .orElseThrow(() -> new RuntimeException("Booking details not found"));
+        BookingDetails details = requireDetails(booking);
+        if (!"PENDING".equals(details.getBookingStatus()) && !"ACCEPTED".equals(details.getBookingStatus())) {
+            throw new RuntimeException("This booking can no longer be rejected.");
+        }
+        if ("PAID".equals(details.getPaymentStatus())) {
+            throw new RuntimeException("This booking has already been paid and can't be rejected.");
         }
         details.setBookingStatus("REJECTED");
         details.setPaymentStatus("CANCELLED");
@@ -213,10 +277,9 @@ public class BookingService {
     @Transactional
     public void markPaymentAsPaid(Long bookingId) {
         Booking booking = getBookingById(bookingId);
-        BookingDetails details = booking.getBookingDetails();
-        if (details == null) {
-            details = bookingDetailsRepository.findByBookingId(bookingId)
-                    .orElseThrow(() -> new RuntimeException("Booking details not found"));
+        BookingDetails details = requireDetails(booking);
+        if (!"ACCEPTED".equals(details.getBookingStatus()) || "PAID".equals(details.getPaymentStatus())) {
+            throw new RuntimeException("Only accepted, unpaid bookings can be marked as paid.");
         }
         details.setPaymentStatus("PAID");
         details.setBookingStatus("BOOKED");
@@ -252,29 +315,7 @@ public class BookingService {
             throw new RuntimeException("Cannot edit booking. Booking has already been confirmed or processed.");
         }
         
-        if (peopleCount > 800) {
-            throw new RuntimeException("Maximum 800 people allowed");
-        }
-        
-        // Check if hall is available on new date (excluding current booking and only checking confirmed bookings)
-        if (!booking.getHall().equals(hall) || !booking.getBookingDate().equals(bookingDate)) {
-            List<Booking> conflictingBookings = bookingRepository.findAll().stream()
-                    .filter(b -> !b.getId().equals(bookingId)) // Exclude current booking
-                    .filter(b -> hall.equals(b.getHall()) && bookingDate.equals(b.getBookingDate()))
-                    .filter(b -> {
-                        // Only check confirmed bookings (ACCEPTED or BOOKED)
-                        if (b.getBookingDetails() != null) {
-                            String status = b.getBookingDetails().getBookingStatus();
-                            return "ACCEPTED".equals(status) || "BOOKED".equals(status);
-                        }
-                        return false;
-                    })
-                    .toList();
-            
-            if (!conflictingBookings.isEmpty()) {
-                throw new RuntimeException("Hall is already booked for this date");
-            }
-        }
+        validateBookingRequest(bookingId, hall, bookingDate, foodType, peopleCount, paymentType);
         
         // Update booking
         booking.setFullName(fullName);

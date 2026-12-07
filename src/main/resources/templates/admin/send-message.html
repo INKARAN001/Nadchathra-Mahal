@@ -3,245 +3,145 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Send Message - NADCHATHRA MAHAL</title>
+    <title>New Message - Admin - NADCHATHRA MAHAL</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
-    <style>
-        .message-form {
-            background: white;
-            border-radius: 8px;
-            padding: 2rem;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            margin-bottom: 2rem;
-        }
-        .form-group {
-            margin-bottom: 1.5rem;
-        }
-        .form-group label {
-            display: block;
-            margin-bottom: 0.5rem;
-            font-weight: 600;
-            color: #374151;
-        }
-        .form-group input,
-        .form-group select,
-        .form-group textarea {
-            width: 100%;
-            padding: 0.75rem;
-            border: 1px solid #d1d5db;
-            border-radius: 6px;
-            font-size: 1rem;
-        }
-        .form-group textarea {
-            min-height: 120px;
-            resize: vertical;
-        }
-        .message-type-tabs {
-            display: flex;
-            margin-bottom: 2rem;
-            border-bottom: 2px solid #e5e7eb;
-        }
-        .tab-button {
-            padding: 0.75rem 1.5rem;
-            background: none;
-            border: none;
-            cursor: pointer;
-            font-size: 1rem;
-            font-weight: 500;
-            color: #6b7280;
-            border-bottom: 2px solid transparent;
-            transition: all 0.2s;
-        }
-        .tab-button.active {
-            color: #3b82f6;
-            border-bottom-color: #3b82f6;
-        }
-        .tab-content {
-            display: none;
-        }
-        .tab-content.active {
-            display: block;
-        }
-        .user-select {
-            max-height: 200px;
-            overflow-y: auto;
-            border: 1px solid #d1d5db;
-            border-radius: 6px;
-            padding: 0.5rem;
-        }
-        .user-option {
-            padding: 0.5rem;
-            cursor: pointer;
-            border-radius: 4px;
-            transition: background-color 0.2s;
-        }
-        .user-option:hover {
-            background-color: #f3f4f6;
-        }
-        .user-option.selected {
-            background-color: #dbeafe;
-            color: #1e40af;
-        }
-        .selected-user {
-            background: #dbeafe;
-            color: #1e40af;
-            padding: 0.5rem 1rem;
-            border-radius: 6px;
-            margin-top: 0.5rem;
-            display: inline-block;
-        }
-    </style>
+    <meta name="theme-color" content="#14213d">
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
-    <nav class="navbar">
-        <div class="container">
-            <div class="nav-brand">
-                <h1><a th:href="@{/}">NADCHATHRA MAHAL</a></h1>
-            </div>
-            <div class="nav-links">
-                <a th:href="@{/admin/dashboard}" class="btn btn-secondary">Dashboard</a>
-                <a th:href="@{/admin/messages}" class="btn btn-secondary">All Messages</a>
-                <a th:href="@{/admin/users}" class="btn btn-secondary">Manage Users</a>
-                <a th:href="@{/admin/feedbacks}" class="btn btn-secondary">Manage Feedbacks</a>
-                <form th:action="@{/logout}" method="post" style="display: inline;">
-                    <button type="submit" class="btn btn-secondary">Logout</button>
-                </form>
-            </div>
-        </div>
-    </nav>
+    <nav th:replace="~{fragments/layout :: admin('messages')}"></nav>
 
-    <div class="dashboard">
-        <div class="container">
+    <main class="dashboard">
+        <div class="container" style="max-width: 820px;">
             <div class="dashboard-header">
-                <h2>Send Message</h2>
-                <p>Send messages to all users or specific users</p>
+                <div>
+                    <h2>New message</h2>
+                    <p>Send an announcement to everyone, or a private note to one customer.</p>
+                </div>
+                <a th:href="@{/admin/messages}" class="btn btn-secondary">← All messages</a>
             </div>
 
-            <div th:if="${success}" class="alert alert-success">
-                <span th:text="${success}"></span>
-            </div>
-
-            <div th:if="${error}" class="alert alert-error">
-                <span th:text="${error}"></span>
-            </div>
+            <div th:if="${success}" class="alert alert-success"><span th:text="${success}"></span></div>
+            <div th:if="${error}" class="alert alert-error"><span th:text="${error}"></span></div>
 
             <div class="message-form">
-                <div class="message-type-tabs">
-                    <button type="button" class="tab-button active" onclick="showTab('broadcast')">
-                        📢 Broadcast to All Users
-                    </button>
-                    <button type="button" class="tab-button" onclick="showTab('direct')">
-                        👤 Send to Specific User
-                    </button>
+                <div class="message-type-tabs" role="tablist">
+                    <button type="button" class="tab-button active" role="tab" data-tab="broadcast">📢 Everyone</button>
+                    <button type="button" class="tab-button" role="tab" data-tab="direct">👤 One customer</button>
                 </div>
 
-                <!-- Broadcast Message Form -->
-                <div id="broadcast-tab" class="tab-content active">
-                    <form th:action="@{/admin/messages/send-broadcast}" method="post">
+                <div id="broadcast-tab" class="tab-content active" role="tabpanel">
+                    <form th:action="@{/admin/messages/send-broadcast}" method="post"
+                          data-confirm="Send this announcement to every customer?" data-confirm-style="primary" data-confirm-ok="Send to everyone">
                         <div class="form-group">
                             <label for="broadcast-subject">Subject *</label>
-                            <input type="text" id="broadcast-subject" name="subject" required 
-                                   placeholder="Enter message subject">
+                            <input type="text" id="broadcast-subject" name="subject" required maxlength="200"
+                                   placeholder="e.g. Holiday opening hours">
                         </div>
                         <div class="form-group">
-                            <label for="broadcast-content">Message Content *</label>
-                            <textarea id="broadcast-content" name="content" required 
-                                      placeholder="Enter your message content here..."></textarea>
+                            <label for="broadcast-content">Message *</label>
+                            <textarea id="broadcast-content" name="content" required
+                                      placeholder="Write your announcement…"></textarea>
+                            <small>Shown on every customer's dashboard.</small>
                         </div>
-                        <div style="display: flex; gap: 1rem;">
-                            <button type="submit" class="btn btn-primary">Send to All Users</button>
+                        <div class="form-actions">
                             <a th:href="@{/admin/messages}" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-primary">Send to everyone</button>
                         </div>
                     </form>
                 </div>
 
-                <!-- Direct Message Form -->
-                <div id="direct-tab" class="tab-content">
-                    <form th:action="@{/admin/messages/send-direct}" method="post">
+                <div id="direct-tab" class="tab-content" role="tabpanel">
+                    <form th:action="@{/admin/messages/send-direct}" method="post" id="directForm">
                         <div class="form-group">
-                            <label for="recipient-select">Select User *</label>
-                            <div class="user-select" id="user-select">
-                                <div th:each="user : ${users}" 
-                                     class="user-option" 
-                                     th:data-user-id="${user.id}"
-                                     th:data-user-name="${user.name}"
-                                     th:data-user-email="${user.email}"
-                                     onclick="selectUser(this)">
-                                    <div th:text="${user.name}"></div>
-                                    <div style="font-size: 0.875rem; color: #6b7280;" th:text="${user.email}"></div>
-                                </div>
+                            <label for="user-search">Recipient *</label>
+                            <div th:if="${#lists.isEmpty(users)}" class="empty-state" style="padding: 1.5rem;">
+                                <p>There are no customer accounts yet.</p>
                             </div>
-                            <div id="selected-user-display" style="display: none;">
-                                <div class="selected-user">
+                            <th:block th:unless="${#lists.isEmpty(users)}">
+                                <input type="search" id="user-search" class="input user-search" placeholder="Search by name or email" autocomplete="off">
+                                <div class="user-select" id="user-select" role="listbox">
+                                    <div th:each="u : ${users}" class="user-option" role="option" tabindex="0"
+                                         th:data-user-id="${u.id}" th:data-user-name="${u.name}"
+                                         th:data-search="${#strings.toLowerCase(u.name + ' ' + u.email)}">
+                                        <div th:text="${u.name}"></div>
+                                        <small th:text="${u.email}"></small>
+                                    </div>
+                                </div>
+                            </th:block>
+                            <div id="selected-user-display" hidden>
+                                <span class="selected-user">
                                     <span id="selected-user-name"></span>
-                                    <button type="button" onclick="clearSelection()" style="margin-left: 0.5rem; background: none; border: none; color: #ef4444; cursor: pointer;">×</button>
-                                </div>
+                                    <button type="button" id="clear-user" aria-label="Clear recipient">×</button>
+                                </span>
                             </div>
-                            <input type="hidden" id="recipient-id" name="recipientId" required>
+                            <input type="hidden" id="recipient-id" name="recipientId">
+                            <div class="field-error" id="recipient-error">Please choose a recipient.</div>
                         </div>
                         <div class="form-group">
                             <label for="direct-subject">Subject *</label>
-                            <input type="text" id="direct-subject" name="subject" required 
-                                   placeholder="Enter message subject">
+                            <input type="text" id="direct-subject" name="subject" required maxlength="200"
+                                   placeholder="e.g. About your booking on 12 May">
                         </div>
                         <div class="form-group">
-                            <label for="direct-content">Message Content *</label>
-                            <textarea id="direct-content" name="content" required 
-                                      placeholder="Enter your message content here..."></textarea>
+                            <label for="direct-content">Message *</label>
+                            <textarea id="direct-content" name="content" required placeholder="Write your message…"></textarea>
                         </div>
-                        <div style="display: flex; gap: 1rem;">
-                            <button type="submit" class="btn btn-primary">Send Message</button>
+                        <div class="form-actions">
                             <a th:href="@{/admin/messages}" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-primary">Send message</button>
                         </div>
                     </form>
                 </div>
             </div>
         </div>
-    </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: appfooter}"></footer>
 
     <script>
-        function showTab(tabName) {
-            // Hide all tab contents
-            document.querySelectorAll('.tab-content').forEach(content => {
-                content.classList.remove('active');
-            });
-            
-            // Remove active class from all tab buttons
-            document.querySelectorAll('.tab-button').forEach(button => {
-                button.classList.remove('active');
-            });
-            
-            // Show selected tab content
-            document.getElementById(tabName + '-tab').classList.add('active');
-            
-            // Add active class to clicked button
-            event.target.classList.add('active');
-        }
+        (function () {
+            const tabs = document.querySelectorAll('.tab-button');
+            function showTab(name) {
+                tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === name + '-tab'));
+            }
+            tabs.forEach(t => t.addEventListener('click', () => showTab(t.dataset.tab)));
+            if (new URLSearchParams(location.search).get('tab') === 'direct') showTab('direct');
 
-        function selectUser(element) {
-            // Remove previous selection
-            document.querySelectorAll('.user-option').forEach(option => {
-                option.classList.remove('selected');
-            });
-            
-            // Add selection to clicked element
-            element.classList.add('selected');
-            
-            // Update hidden input and display
-            const userId = element.dataset.userId;
-            const userName = element.dataset.userName;
-            
-            document.getElementById('recipient-id').value = userId;
-            document.getElementById('selected-user-name').textContent = userName;
-            document.getElementById('selected-user-display').style.display = 'block';
-        }
+            const hidden = document.getElementById('recipient-id');
+            const display = document.getElementById('selected-user-display');
+            const error = document.getElementById('recipient-error');
+            const options = document.querySelectorAll('.user-option');
 
-        function clearSelection() {
-            document.querySelectorAll('.user-option').forEach(option => {
-                option.classList.remove('selected');
+            function select(el) {
+                options.forEach(o => o.classList.toggle('selected', o === el));
+                hidden.value = el ? el.dataset.userId : '';
+                document.getElementById('selected-user-name').textContent = el ? el.dataset.userName : '';
+                display.hidden = !el;
+                if (el) error.classList.remove('show');
+            }
+            options.forEach(o => {
+                o.addEventListener('click', () => select(o));
+                o.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(o); } });
             });
-            document.getElementById('recipient-id').value = '';
-            document.getElementById('selected-user-display').style.display = 'none';
-        }
+            document.getElementById('clear-user').addEventListener('click', () => select(null));
+
+            const search = document.getElementById('user-search');
+            if (search) search.addEventListener('input', () => {
+                const q = search.value.trim().toLowerCase();
+                options.forEach(o => { o.hidden = q && !o.dataset.search.includes(q); });
+            });
+
+            document.getElementById('directForm').addEventListener('submit', e => {
+                if (!hidden.value) {
+                    e.preventDefault();
+                    error.classList.add('show');
+                    (search || display).scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            });
+        })();
     </script>
 </body>
 </html>

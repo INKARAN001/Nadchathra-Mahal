@@ -3,60 +3,64 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard - NADCHATHRA MAHAL</title>
+    <title>Bookings - Admin - NADCHATHRA MAHAL</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <meta name="theme-color" content="#14213d">
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <script th:src="@{/js/app.js}" defer></script>
     <!-- DEVELOPER: INKARAN - Admin Dashboard & Management Interface -->
 </head>
 <body>
-    <nav class="navbar">
-        <div class="container">
-            <div class="nav-brand">
-                <h1><a th:href="@{/}">NADCHATHRA MAHAL</a></h1>
-            </div>
-            <div class="nav-links">
-                <a th:href="@{/admin/messages}" class="btn btn-secondary">Messages</a>
-                <a th:href="@{/admin/users}" class="btn btn-secondary">Manage Users</a>
-                <a th:href="@{/admin/feedbacks}" class="btn btn-secondary">Manage Feedbacks</a>
-                <form th:action="@{/logout}" method="post" style="display: inline;">
-                    <button type="submit" class="btn btn-secondary">Logout</button>
-                </form>
-            </div>
-        </div>
-    </nav>
+    <nav th:replace="~{fragments/layout :: admin('dashboard')}"></nav>
 
-    <div class="dashboard">
+    <main class="dashboard">
         <div class="container">
             <div class="dashboard-header">
-                <h2>Admin Dashboard</h2>
-                <p>Manage bookings, users, and feedbacks</p>
+                <div>
+                    <h2>Bookings</h2>
+                    <p>Review requests, confirm dates and record payments.</p>
+                </div>
             </div>
 
-            <div th:if="${success}" class="alert alert-success">
-                <span th:text="${success}"></span>
-            </div>
+            <div th:if="${success}" class="alert alert-success"><span th:text="${success}"></span></div>
+            <div th:if="${error}" class="alert alert-error"><span th:text="${error}"></span></div>
 
-            <div th:if="${error}" class="alert alert-error">
-                <span th:text="${error}"></span>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Awaiting review</div>
+                    <div class="stat-value" th:text="${pendingCount}">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Accepted · awaiting payment</div>
+                    <div class="stat-value" th:text="${acceptedCount}">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Confirmed &amp; paid</div>
+                    <div class="stat-value" th:text="${bookedCount}">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">All bookings</div>
+                    <div class="stat-value" th:text="${bookings.size()}">0</div>
+                </div>
             </div>
 
             <div class="section">
-                <h3>All Bookings</h3>
-                
-                <div th:if="${bookings.isEmpty()}" style="text-align: center; padding: 3rem; color: #6b7280;">
-                    <p style="font-size: 1.1rem;">No bookings yet.</p>
+                <div class="section-head"><h3>All bookings</h3></div>
+
+                <div th:if="${bookings.isEmpty()}" class="empty-state">
+                    <div class="empty-icon">📅</div>
+                    <h4>No bookings yet</h4>
+                    <p>New booking requests will appear here.</p>
                 </div>
 
                 <div class="table-container" th:if="${!bookings.isEmpty()}">
                     <table>
                         <thead>
                             <tr>
-                                <th>ID</th>
-                                <th>User</th>
-                                <th>Contact</th>
-                                <th>Hall</th>
-                                <th>Date</th>
-                                <th>Food</th>
-                                <th>Guests</th>
+                                <th>#</th>
+                                <th>Customer</th>
+                                <th>Hall &amp; date</th>
+                                <th>Menu · guests</th>
                                 <th>Amount</th>
                                 <th>Payment</th>
                                 <th>Status</th>
@@ -64,53 +68,63 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr th:each="booking : ${bookings}">
+                            <tr th:each="booking : ${bookings}" th:with="d=${booking.bookingDetails}">
                                 <td th:text="${booking.id}"></td>
                                 <td>
-                                    <div th:text="${booking.fullName}" style="font-weight: 600;"></div>
-                                    <small style="color: #6b7280;" th:text="${booking.user.email}"></small>
+                                    <span class="cell-strong" th:text="${booking.fullName}"></span>
+                                    <span class="cell-sub" th:text="${booking.emailAddress}"></span>
+                                    <span class="cell-sub" th:text="${booking.phoneNumber}"></span>
                                 </td>
                                 <td>
-                                    <div th:text="${booking.phoneNumber}"></div>
-                                    <small style="color: #6b7280;" th:text="${booking.emailAddress}"></small>
-                                </td>
-                                <td th:text="${booking.hall}"></td>
-                                <td th:text="${#temporals.format(booking.bookingDate, 'dd MMM yyyy')}"></td>
-                                <td th:text="${booking.bookingDetails != null ? booking.bookingDetails.foodType : 'N/A'}"></td>
-                                <td th:text="${booking.bookingDetails != null ? booking.bookingDetails.peopleCount : 'N/A'}"></td>
-                                <td><span th:if="${booking.bookingDetails != null}">₹<span th:text="${#numbers.formatDecimal(booking.bookingDetails.totalAmount, 0, 'COMMA', 2, 'POINT')}"></span></span><span th:if="${booking.bookingDetails == null}">N/A</span></td>
-                                <td>
-                                    <div th:if="${booking.bookingDetails != null}" th:text="${booking.bookingDetails.paymentType}" style="margin-bottom: 0.3rem;"></div>
-                                    <div th:if="${booking.bookingDetails == null}">N/A</div>
-                                    <span th:if="${booking.bookingDetails != null}" class="badge" 
-                                          th:classappend="${booking.bookingDetails.paymentStatus == 'PAID' ? 'badge-paid' : 'badge-pending'}"
-                                          th:text="${booking.bookingDetails.paymentStatus}"></span>
+                                    <span class="cell-strong" th:text="${booking.hall}"></span>
+                                    <span class="cell-sub" th:text="${#temporals.format(booking.bookingDate, 'EEE, dd MMM yyyy')}"></span>
                                 </td>
                                 <td>
-                                    <span th:if="${booking.bookingDetails != null}" class="badge" 
-                                          th:classappend="${booking.bookingDetails.bookingStatus == 'PENDING' ? 'badge-pending' : 
-                                                          booking.bookingDetails.bookingStatus == 'ACCEPTED' ? 'badge-accepted' : 
-                                                          booking.bookingDetails.bookingStatus == 'REJECTED' ? 'badge-rejected' : 
-                                                          'badge-paid'}"
-                                          th:text="${booking.bookingDetails.bookingStatus}"></span>
-                                    <span th:if="${booking.bookingDetails == null}" class="badge badge-pending">INCOMPLETE</span>
+                                    <span th:text="${d != null ? d.foodType : 'N/A'}"></span>
+                                    <span class="cell-sub" th:if="${d != null}" th:text="${d.peopleCount + ' guests'}"></span>
                                 </td>
                                 <td>
-                                    <div th:if="${booking.bookingDetails != null && booking.bookingDetails.bookingStatus == 'PENDING'}" class="action-buttons">
-                                        <form th:action="@{/admin/booking/accept/{id}(id=${booking.id})}" method="post" style="display: inline;">
-                                            <button type="submit" class="btn btn-success btn-small">✓ Accept</button>
+                                    <span th:if="${d != null}">₹<span th:text="${#numbers.formatDecimal(d.totalAmount, 1, 'COMMA', 2, 'POINT')}"></span></span>
+                                    <span th:if="${d == null}">N/A</span>
+                                </td>
+                                <td>
+                                    <span th:if="${d != null}" class="cell-sub" th:text="${d.paymentType}"></span>
+                                    <span th:if="${d != null}" class="badge"
+                                          th:classappend="${d.paymentStatus == 'PAID' ? 'badge-paid' : (d.paymentStatus == 'CANCELLED' ? 'badge-neutral' : 'badge-pending')}"
+                                          th:text="${d.paymentStatus}"></span>
+                                </td>
+                                <td>
+                                    <span th:if="${d != null}" class="badge"
+                                          th:classappend="${d.bookingStatus == 'PENDING' ? 'badge-pending' :
+                                                          d.bookingStatus == 'ACCEPTED' ? 'badge-accepted' :
+                                                          d.bookingStatus == 'REJECTED' ? 'badge-rejected' : 'badge-paid'}"
+                                          th:text="${d.bookingStatus}"></span>
+                                    <span th:if="${d == null}" class="badge badge-neutral">Incomplete</span>
+                                </td>
+                                <td>
+                                    <div class="action-buttons" th:if="${d != null}">
+                                        <th:block th:if="${d.bookingStatus == 'PENDING'}">
+                                            <form th:action="@{/admin/booking/accept/{id}(id=${booking.id})}" method="post"
+                                                  data-confirm-style="primary" data-confirm-ok="Accept booking"
+                                                  th:attr="data-confirm='Accept booking #' + ${booking.id} + ' for ' + ${booking.hall} + ' on ' + ${#temporals.format(booking.bookingDate, 'dd MMM yyyy')} + '? Other pending requests for that hall and date will be declined.'">
+                                                <button type="submit" class="btn btn-success btn-small">Accept</button>
+                                            </form>
+                                            <form th:action="@{/admin/booking/reject/{id}(id=${booking.id})}" method="post"
+                                                  data-confirm-ok="Reject booking"
+                                                  th:attr="data-confirm='Reject booking #' + ${booking.id} + ' from ' + ${booking.fullName} + '?'">
+                                                <button type="submit" class="btn btn-cancel btn-small">Reject</button>
+                                            </form>
+                                        </th:block>
+                                        <form th:if="${d.bookingStatus == 'ACCEPTED' && d.paymentStatus == 'PENDING' && d.paymentType == 'CASH'}"
+                                              th:action="@{/admin/booking/mark-paid/{id}(id=${booking.id})}" method="post"
+                                              data-confirm-style="primary" data-confirm-ok="Record payment"
+                                              th:attr="data-confirm='Record the cash payment for booking #' + ${booking.id} + '?'">
+                                            <button type="submit" class="btn btn-primary btn-small">Mark paid</button>
                                         </form>
-                                        <form th:action="@{/admin/booking/reject/{id}(id=${booking.id})}" method="post" style="display: inline;">
-                                            <button type="submit" class="btn btn-danger btn-small">✗ Reject</button>
-                                        </form>
+                                        <span th:if="${d.bookingStatus == 'ACCEPTED' && d.paymentType == 'CARD' && d.paymentStatus == 'PENDING'}" class="cell-sub">Waiting for card payment</span>
+                                        <span th:if="${d.bookingStatus == 'BOOKED'}" class="text-success">✓ Confirmed</span>
+                                        <span th:if="${d.bookingStatus == 'REJECTED'}" class="text-muted">—</span>
                                     </div>
-                                    <div th:if="${booking.bookingDetails != null && booking.bookingDetails.bookingStatus == 'ACCEPTED' && booking.bookingDetails.paymentStatus == 'PENDING' && booking.bookingDetails.paymentType == 'CASH'}">
-                                        <form th:action="@{/admin/booking/mark-paid/{id}(id=${booking.id})}" method="post" style="display: inline;">
-                                            <button type="submit" class="btn btn-primary btn-small">💵 Mark Paid</button>
-                                        </form>
-                                    </div>
-                                    <span th:if="${booking.bookingDetails != null && booking.bookingDetails.bookingStatus == 'BOOKED'}" style="color: #065f46;">✓ Completed</span>
-                                    <span th:if="${booking.bookingDetails != null && booking.bookingDetails.bookingStatus == 'REJECTED'}" style="color: #991b1b;">✗ Rejected</span>
                                 </td>
                             </tr>
                         </tbody>
@@ -118,13 +132,8 @@
                 </div>
             </div>
         </div>
-    </div>
+    </main>
 
-    <footer>
-        <div class="container">
-            <p>&copy; 2025 NADCHATHRA MAHAL System. All rights reserved.</p>
-        </div>
-    </footer>
+    <footer th:replace="~{fragments/layout :: appfooter}"></footer>
 </body>
 </html>
-

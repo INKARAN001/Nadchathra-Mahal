@@ -295,11 +295,11 @@ server.port=8082
 
 ### Database Migration Issues
 
-If you have schema issues:
+If you have schema issues, recreate the database (this deletes existing data):
 
 ```bash
 cd database
-mysql -u root -p < fix_database.sql
+mysql -u root -p < recreate_database.sql
 ```
 
 ### Missing Dependencies

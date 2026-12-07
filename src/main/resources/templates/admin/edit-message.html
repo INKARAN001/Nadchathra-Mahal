@@ -5,83 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Message - NADCHATHRA MAHAL</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
-    <style>
-        .form-container {
-            background: white;
-            border-radius: 8px;
-            padding: 2rem;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            margin-bottom: 2rem;
-        }
-        .form-group {
-            margin-bottom: 1.5rem;
-        }
-        .form-group label {
-            display: block;
-            margin-bottom: 0.5rem;
-            font-weight: 600;
-            color: #374151;
-        }
-        .form-group input,
-        .form-group textarea,
-        .form-group select {
-            width: 100%;
-            padding: 0.75rem;
-            border: 1px solid #d1d5db;
-            border-radius: 4px;
-            font-size: 1rem;
-        }
-        .form-group textarea {
-            min-height: 120px;
-            resize: vertical;
-        }
-        .form-group select {
-            background: white;
-        }
-        .message-info {
-            background: #f8fafc;
-            border: 1px solid #e5e7eb;
-            border-radius: 4px;
-            padding: 1rem;
-            margin-bottom: 1.5rem;
-        }
-        .info-item {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 0.5rem;
-        }
-        .info-label {
-            font-weight: 600;
-            color: #374151;
-        }
-        .info-value {
-            color: #6b7280;
-        }
-        .action-buttons {
-            display: flex;
-            gap: 1rem;
-            margin-top: 2rem;
-        }
-    </style>
+    <meta name="theme-color" content="#14213d">
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
-    <nav class="navbar">
-        <div class="container">
-            <div class="nav-brand">
-                <h1><a th:href="@{/}">NADCHATHRA MAHAL</a></h1>
-            </div>
-            <div class="nav-links">
-                <a th:href="@{/admin/dashboard}" class="btn btn-secondary">Dashboard</a>
-                <a th:href="@{/admin/users}" class="btn btn-secondary">Manage Users</a>
-                <a th:href="@{/admin/feedbacks}" class="btn btn-secondary">Manage Feedbacks</a>
-                <a th:href="@{/admin/messages}" class="btn btn-secondary">Messages</a>
-                <a th:href="@{/admin/messages/send}" class="btn btn-primary">Send Message</a>
-                <form th:action="@{/logout}" method="post" style="display: inline;">
-                    <button type="submit" class="btn btn-secondary">Logout</button>
-                </form>
-            </div>
-        </div>
-    </nav>
+    <nav th:replace="~{fragments/layout :: admin('messages')}"></nav>
 
     <div class="dashboard">
         <div class="container">
@@ -149,5 +78,6 @@
             </div>
         </div>
     </div>
+    <footer th:replace="~{fragments/layout :: appfooter}"></footer>
 </body>
 </html>

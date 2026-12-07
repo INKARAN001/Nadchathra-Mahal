@@ -5,30 +5,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Payment Gateway - NADCHATHRA MAHAL</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <meta name="theme-color" content="#14213d">
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
-    <nav class="navbar">
-        <div class="container">
-            <div class="nav-brand">
-                <h1><a th:href="@{/user/dashboard}">NADCHATHRA MAHAL</a></h1>
-            </div>
-            <div class="nav-links">
-                <a th:href="@{/user/dashboard}" class="btn btn-secondary">Back to Dashboard</a>
-            </div>
-        </div>
-    </nav>
+    <nav th:replace="~{fragments/layout :: user('dashboard')}"></nav>
 
-    <div class="payment-container">
+    <main class="payment-container">
         <div class="container">
-            <div class="payment-card">
+            <div class="payment-gateway-card">
                 <div style="text-align: center; margin-bottom: 2rem;">
-                    <div style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1.5rem; background: #d1fae5; color: #065f46; border-radius: 4px; margin-bottom: 1rem;">
+                    <div class="secure-pill">
                         <span>🔒</span>
-                        <span style="font-weight: 600;">Secure Payment</span>
+                        <span>Secure payment</span>
                     </div>
                     <h2>Card Payment Gateway</h2>
                     <p style="color: #6b7280;">Complete your booking payment securely</p>
                 </div>
+
+                <div th:if="${error}" class="alert alert-error"><span th:text="${error}"></span></div>
 
                 <!-- Booking Summary -->
                 <div class="booking-summary">
@@ -58,7 +54,6 @@
                         <span class="summary-value">₹<span th:text="${#numbers.formatDecimal(booking.bookingDetails.totalAmount, 0, 'COMMA', 2, 'POINT')}"></span></span>
                     </div>
                     </div>
-                </div>
 
                 <!-- Payment Form -->
                 <div class="payment-form-section">
@@ -133,13 +128,9 @@
                 </div>
             </div>
         </div>
-    </div>
+    </main>
 
-    <footer>
-        <div class="container">
-            <p>&copy; 2025 NADCHATHRA MAHAL System. All rights reserved.</p>
-        </div>
-    </footer>
+    <footer th:replace="~{fragments/layout :: appfooter}"></footer>
 
     <script th:src="@{/js/payment.js}"></script>
 </body>

@@ -5,24 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manage Users - NADCHATHRA MAHAL</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <meta name="theme-color" content="#14213d">
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
-    <nav class="navbar">
-        <div class="container">
-            <div class="nav-brand">
-                <h1><a th:href="@{/}">NADCHATHRA MAHAL</a></h1>
-            </div>
-            <div class="nav-links">
-                <a th:href="@{/admin/dashboard}" class="btn btn-secondary">Bookings</a>
-                <a th:href="@{/admin/feedbacks}" class="btn btn-secondary">Feedbacks</a>
-                <form th:action="@{/logout}" method="post" style="display: inline;">
-                    <button type="submit" class="btn btn-secondary">Logout</button>
-                </form>
-            </div>
-        </div>
-    </nav>
+    <nav th:replace="~{fragments/layout :: admin('users')}"></nav>
 
-    <div class="dashboard">
+    <main class="dashboard">
         <div class="container">
             <div class="dashboard-header">
                 <h2>User Management</h2>
@@ -37,7 +27,7 @@
                 <span th:text="${error}"></span>
             </div>
 
-            <div class="stats-grid" style="margin-bottom: 3rem;">
+            <div class="stats-grid">
                 <div class="stat-card">
                     <h3 th:text="${totalUsers}">0</h3>
                     <p>Total Users</p>
@@ -59,9 +49,7 @@
             <div class="section">
                 <h3>All Users</h3>
                 
-                <div th:if="${users.isEmpty()}" style="text-align: center; padding: 3rem; color: #6b7280;">
-                    <p style="font-size: 1.1rem;">No users registered yet.</p>
-                </div>
+                <div th:if="${users.isEmpty()}" class="empty-state"><div class="empty-icon">👥</div><h4>No users registered yet</h4></div>
 
                 <div class="table-container" th:if="${!users.isEmpty()}">
                     <table>
@@ -87,7 +75,7 @@
                                 <td th:text="${user.phone}"></td>
                                 <td>
                                     <span class="badge" 
-                                          th:classappend="${user.role == 'ADMIN' ? 'badge-paid' : 'badge-accepted'}"
+                                          th:classappend="${user.role == 'ADMIN' ? 'badge-paid' : (user.role == 'MANAGER' ? 'badge-warning' : 'badge-neutral')}"
                                           th:text="${user.role}"></span>
                                 </td>
                                 <td>
@@ -98,13 +86,13 @@
                                 <td>
                                     <span th:text="${user.bookings != null ? user.bookings.size() : 0}"></span>
                                 </td>
-                                <td class="action-buttons">
-                                    <div th:if="${user.role == 'USER'}">
+                                <td>
+                                    <div th:if="${user.role == 'USER'}" class="action-buttons">
                                         <!-- Toggle Status -->
                                         <form th:action="@{/admin/user/toggle-status/{id}(id=${user.id})}" 
                                               method="post" 
                                               style="display: inline;"
-                                              onsubmit="return confirm('Are you sure you want to change this user status?');">
+                                              data-confirm="Are you sure you want to change this user status?">
                                             <button type="submit" 
                                                     class="btn btn-small"
                                                     th:classappend="${user.enabled ? 'btn-warning' : 'btn-success'}">
@@ -117,15 +105,13 @@
                                         <form th:action="@{/admin/user/delete/{id}(id=${user.id})}" 
                                               method="post" 
                                               style="display: inline;"
-                                              onsubmit="return confirm('Are you sure you want to delete this user? This action cannot be undone!');">
+                                              data-confirm="Are you sure you want to delete this user? This action cannot be undone!">
                                             <button type="submit" class="btn btn-danger btn-small">
                                                 🗑️ Delete
                                             </button>
                                         </form>
                                     </div>
-                                    <span th:if="${user.role == 'ADMIN'}" style="color: #6b7280;">
-                                        <small>⭐ Admin Account</small>
-                                    </span>
+                                    <span th:if="${user.role != 'USER'}" class="cell-sub">Staff account</span>
                                 </td>
                             </tr>
                         </tbody>
@@ -133,45 +119,10 @@
                 </div>
             </div>
 
-            <!-- User Statistics -->
-            <div class="user-stats">
-                <div class="stat-card">
-                    <div class="stat-icon">👥</div>
-                    <div class="stat-info">
-                        <h3 th:text="${totalUsers}">0</h3>
-                        <p>Total Users</p>
-                    </div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon">✅</div>
-                    <div class="stat-info">
-                        <h3 th:text="${activeUsers}">0</h3>
-                        <p>Active Users</p>
-                    </div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon">🔒</div>
-                    <div class="stat-info">
-                        <h3 th:text="${disabledUsers}">0</h3>
-                        <p>Disabled Users</p>
-                    </div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon">⭐</div>
-                    <div class="stat-info">
-                        <h3 th:text="${adminUsers}">0</h3>
-                        <p>Administrators</p>
-                    </div>
-                </div>
             </div>
-        </div>
-    </div>
+    </main>
 
-    <footer>
-        <div class="container">
-            <p>&copy; 2025 NADCHATHRA MAHAL System. All rights reserved.</p>
-        </div>
-    </footer>
+    <footer th:replace="~{fragments/layout :: appfooter}"></footer>
 </body>
 </html>
 

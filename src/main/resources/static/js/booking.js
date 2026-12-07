@@ -1,175 +1,180 @@
-// Booking Stage 1 Form Handling
-if (document.getElementById('stage1Form')) {
-    const stage1Form = document.getElementById('stage1Form');
-    stage1Form.addEventListener('submit', function(e) {
-        // Store data in sessionStorage for retrieval in later stages
-        const fullName = document.getElementById('fullName').value;
-        const phoneNumber = document.getElementById('phoneNumber').value;
-        const emailAddress = document.getElementById('emailAddress').value;
-        
-        sessionStorage.setItem('fullName', fullName);
-        sessionStorage.setItem('phoneNumber', phoneNumber);
-        sessionStorage.setItem('emailAddress', emailAddress);
-    });
-}
+/* ============================================================
+   Booking wizard helpers: availability calendar + live totals
+   Used by booking-stage1, booking-stage2 and booking-edit.
+   ============================================================ */
+(function () {
+    'use strict';
 
-// Booking Stage 2 Form Handling
-if (document.getElementById('stage2Form')) {
-    const stage2Form = document.getElementById('stage2Form');
-    
-    // Pre-fill data from sessionStorage if available
-    const urlParams = new URLSearchParams(window.location.search);
-    const fullName = urlParams.get('fullName');
-    const phoneNumber = urlParams.get('phoneNumber');
-    const emailAddress = urlParams.get('emailAddress');
-    
-    if (fullName) sessionStorage.setItem('fullName', fullName);
-    if (phoneNumber) sessionStorage.setItem('phoneNumber', phoneNumber);
-    if (emailAddress) sessionStorage.setItem('emailAddress', emailAddress);
-    
-    stage2Form.addEventListener('submit', function(e) {
-        const hall = document.querySelector('input[name="hall"]:checked').value;
-        const bookingDate = document.getElementById('bookingDate').value;
-        
-        sessionStorage.setItem('hall', hall);
-        sessionStorage.setItem('bookingDate', bookingDate);
-    });
-}
+    const MONTHS_AHEAD = 12;
 
-// Booking Stage 2 Form Handling and Total Calculation
-if (document.getElementById('stage2Form')) {
-    const stage2Form = document.getElementById('stage2Form');
-    const peopleCountInput = document.getElementById('peopleCount');
-    const totalAmountSpan = document.getElementById('totalAmount');
-    const foodOptions = document.querySelectorAll('input[name="foodType"]');
-    
-    // Calculate total amount
-    function calculateTotal() {
-        const selectedFood = document.querySelector('input[name="foodType"]:checked');
-        const peopleCount = parseInt(peopleCountInput.value) || 0;
-        
-        if (selectedFood && peopleCount > 0) {
-            const pricePerPerson = parseFloat(selectedFood.getAttribute('data-price'));
-            const total = pricePerPerson * peopleCount;
-            totalAmountSpan.textContent = total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        } else {
-            totalAmountSpan.textContent = '0';
-        }
+    function pad(n) { return String(n).padStart(2, '0'); }
+    function toISO(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+    function parseISO(s) {
+        const [y, m, d] = (s || '').split('-').map(Number);
+        return y ? new Date(y, m - 1, d) : null;
     }
-    
-    // Add event listeners
-    foodOptions.forEach(option => {
-        option.addEventListener('change', calculateTotal);
-    });
-    
-    peopleCountInput.addEventListener('input', calculateTotal);
-    
-    // Validate people count
-    peopleCountInput.addEventListener('input', function() {
-        if (this.value > 800) {
-            this.value = 800;
-        }
-        if (this.value < 1) {
-            this.value = 1;
-        }
-    });
-    
-    // Form submission validation
-    stage2Form.addEventListener('submit', function(e) {
-        const peopleCount = parseInt(peopleCountInput.value);
-        if (peopleCount < 1 || peopleCount > 800) {
-            e.preventDefault();
-            alert('Please enter a valid number of people (1-800)');
-            return false;
-        }
-        
-        const selectedFood = document.querySelector('input[name="foodType"]:checked');
-        if (!selectedFood) {
-            e.preventDefault();
-            alert('Please select a food option');
-            return false;
-        }
-        
-        const selectedPayment = document.querySelector('input[name="paymentType"]:checked');
-        if (!selectedPayment) {
-            e.preventDefault();
-            alert('Please select a payment method');
-            return false;
-        }
-    });
-}
 
-// Auto-dismiss alerts after 5 seconds
-document.addEventListener('DOMContentLoaded', function() {
-    const alerts = document.querySelectorAll('.alert');
-    alerts.forEach(alert => {
-        setTimeout(() => {
-            alert.style.transition = 'opacity 0.5s ease';
-            alert.style.opacity = '0';
-            setTimeout(() => alert.remove(), 500);
-        }, 5000);
-    });
-});
+    /**
+     * Availability calendar bound to the hall radios and the date input.
+     * options.ignoreDate - a date that should never be shown as booked (the booking being edited)
+     */
+    function initCalendar(options) {
+        const opts = Object.assign({ ignoreDate: '' }, options || {});
+        const view = document.getElementById('calendarView');
+        const legend = document.getElementById('calendarLegend');
+        const dateInput = document.getElementById('bookingDate');
+        if (!view || !dateInput) return;
 
-// Enhanced visual feedback for all option selections
-document.addEventListener('DOMContentLoaded', function() {
-    // Hall option selection
-    const hallOptions = document.querySelectorAll('.hall-option input[type="radio"]');
-    hallOptions.forEach(option => {
-        option.addEventListener('change', function() {
-            // Remove active class from all hall cards
-            document.querySelectorAll('.hall-card').forEach(card => {
-                card.classList.remove('selected');
-            });
-            // Add active class to selected card
-            if (this.checked) {
-                this.nextElementSibling.classList.add('selected');
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const minMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+        const maxMonth = new Date(today.getFullYear(), today.getMonth() + MONTHS_AHEAD, 1);
+        let shown = new Date(minMonth);
+        let booked = [];
+        let hall = null;
+
+        const selectedHall = () => document.querySelector('input[name="hall"]:checked');
+
+        function validateDate() {
+            const v = dateInput.value;
+            if (v && booked.includes(v) && v !== opts.ignoreDate) {
+                dateInput.setCustomValidity('This date is already confirmed for ' + hall + '. Please choose another date.');
+            } else {
+                dateInput.setCustomValidity('');
+            }
+        }
+
+        function render() {
+            if (!hall) {
+                view.innerHTML = '<div class="calendar-placeholder">Select a hall above to see its availability.</div>';
+                if (legend) legend.style.display = 'none';
+                return;
+            }
+            const year = shown.getFullYear();
+            const month = shown.getMonth();
+            const firstDay = new Date(year, month, 1).getDay();
+            const days = new Date(year, month + 1, 0).getDate();
+            const selected = dateInput.value;
+            const todayISO = toISO(today);
+
+            let html = '<div class="calendar-toolbar">' +
+                `<h4>${shown.toLocaleString('default', { month: 'long', year: 'numeric' })}</h4>` +
+                '<div class="calendar-nav">' +
+                `<button type="button" data-nav="-1" aria-label="Previous month" ${shown <= minMonth ? 'disabled' : ''}>&#8249;</button>` +
+                `<button type="button" data-nav="1" aria-label="Next month" ${shown >= maxMonth ? 'disabled' : ''}>&#8250;</button>` +
+                '</div></div><div class="calendar" role="grid">';
+            ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(d => { html += `<div class="calendar-header">${d}</div>`; });
+            for (let i = 0; i < firstDay; i++) html += '<div class="calendar-day empty" aria-hidden="true"></div>';
+            for (let day = 1; day <= days; day++) {
+                const date = new Date(year, month, day);
+                const iso = toISO(date);
+                const past = date < today;
+                const isBooked = booked.includes(iso) && iso !== opts.ignoreDate;
+                let cls = 'calendar-day';
+                if (past) cls += ' disabled';
+                else if (isBooked) cls += ' booked';
+                if (iso === selected && !past) cls += ' selected';
+                if (iso === todayISO) cls += ' today';
+                const label = date.toLocaleDateString('default', { weekday: 'long', day: 'numeric', month: 'long' }) +
+                    (isBooked ? ' (already booked)' : past ? ' (unavailable)' : '');
+                html += `<button type="button" class="${cls}" data-date="${iso}" aria-label="${label}" ${past || isBooked ? 'disabled' : ''}>${day}</button>`;
+            }
+            html += '</div>';
+            view.innerHTML = html;
+            if (legend) legend.style.display = 'flex';
+        }
+
+        view.addEventListener('click', e => {
+            const nav = e.target.closest('[data-nav]');
+            if (nav && !nav.disabled) {
+                shown = new Date(shown.getFullYear(), shown.getMonth() + Number(nav.dataset.nav), 1);
+                render();
+                return;
+            }
+            const day = e.target.closest('[data-date]');
+            if (day && !day.disabled) {
+                dateInput.value = day.dataset.date;
+                validateDate();
+                render();
             }
         });
-    });
 
-    // Food option selection
-    const foodOptions = document.querySelectorAll('.food-option input[type="radio"]');
-    foodOptions.forEach(option => {
-        option.addEventListener('change', function() {
-            // Remove active class from all food cards
-            document.querySelectorAll('.food-card').forEach(card => {
-                card.classList.remove('selected');
-            });
-            // Add active class to selected card
-            if (this.checked) {
-                this.nextElementSibling.classList.add('selected');
-            }
+        dateInput.addEventListener('change', () => {
+            const d = parseISO(dateInput.value);
+            if (d && d >= minMonth) shown = new Date(d.getFullYear(), d.getMonth(), 1);
+            validateDate();
+            render();
         });
-    });
 
-    // Payment option selection
-    const paymentOptions = document.querySelectorAll('.payment-option input[type="radio"]');
-    paymentOptions.forEach(option => {
-        option.addEventListener('change', function() {
-            // Remove active class from all payment cards
-            document.querySelectorAll('.payment-card').forEach(card => {
-                card.classList.remove('selected');
-            });
-            // Add active class to selected card
-            if (this.checked) {
-                this.nextElementSibling.classList.add('selected');
+        async function loadHall() {
+            const radio = selectedHall();
+            if (!radio) { hall = null; render(); return; }
+            hall = radio.value;
+            view.innerHTML = '<div class="calendar-placeholder">Loading availability…</div>';
+            try {
+                const res = await fetch('/user/booking/api/booked-dates?hall=' + encodeURIComponent(hall), {
+                    headers: { 'Accept': 'application/json' }
+                });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                booked = await res.json();
+            } catch (err) {
+                booked = [];
+                view.innerHTML = '<div class="calendar-placeholder">Could not load availability. You can still pick a date above.</div>';
+                return;
             }
-        });
-    });
+            validateDate();
+            render();
+        }
 
-    // Add click handlers for better UX
-    document.querySelectorAll('.hall-option, .food-option, .payment-option').forEach(option => {
-        option.addEventListener('click', function(e) {
-            // Don't trigger if clicking on the radio input directly
-            if (e.target.type !== 'radio') {
-                const radioInput = this.querySelector('input[type="radio"]');
-                if (radioInput) {
-                    radioInput.checked = true;
-                    radioInput.dispatchEvent(new Event('change'));
-                }
+        document.querySelectorAll('input[name="hall"]').forEach(r => r.addEventListener('change', loadHall));
+
+        const initial = parseISO(dateInput.value);
+        if (initial && initial >= minMonth) shown = new Date(initial.getFullYear(), initial.getMonth(), 1);
+        loadHall();
+    }
+
+    /* ---------- Live price total ---------- */
+    function initTotal() {
+        const out = document.getElementById('totalAmount');
+        const people = document.getElementById('peopleCount');
+        if (!out || !people) return;
+        const fmt = n => n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+        function price() {
+            const radio = document.querySelector('input[name="foodType"]:checked');
+            if (radio) return parseFloat(radio.dataset.price) || 0;
+            const select = document.querySelector('select[name="foodType"]');
+            if (select && select.selectedOptions[0]) return parseFloat(select.selectedOptions[0].dataset.price) || 0;
+            return 0;
+        }
+        function update() {
+            const count = parseInt(people.value, 10) || 0;
+            const max = parseInt(people.max, 10) || Infinity;
+            people.setCustomValidity(count > max ? `Maximum ${max} guests for this booking.` : '');
+            out.textContent = fmt(price() * Math.max(count, 0));
+        }
+        document.querySelectorAll('input[name="foodType"], select[name="foodType"]').forEach(el => el.addEventListener('change', update));
+        people.addEventListener('input', update);
+        update();
+    }
+
+    /* ---------- Guest limit follows the selected hall's capacity ---------- */
+    function initCapacity() {
+        const people = document.getElementById('peopleCount');
+        const hint = document.getElementById('capacityHint');
+        if (!people) return;
+        function apply() {
+            const radio = document.querySelector('input[name="hall"]:checked');
+            const cap = radio ? parseInt(radio.dataset.capacity, 10) : parseInt(people.dataset.capacity, 10);
+            if (cap > 0) {
+                people.max = cap;
+                if (hint) hint.textContent = `Maximum ${cap} guests for this hall.`;
             }
-        });
-    });
-});
+            people.dispatchEvent(new Event('input'));
+        }
+        document.querySelectorAll('input[name="hall"]').forEach(r => r.addEventListener('change', apply));
+        apply();
+    }
 
+    window.Booking = { initCalendar, initTotal, initCapacity };
+})();

@@ -29,8 +29,14 @@ public class UserService {
     
     @Transactional
     public User registerUser(String name, String email, String password, String phone) {
+        name = requireText(name, "Please enter your full name");
+        email = requireText(email, "Please enter your email address");
+        phone = validatePhone(phone);
+        if (password == null || password.length() < 6) {
+            throw new RuntimeException("Password must be at least 6 characters long");
+        }
         if (userRepository.existsByEmail(email)) {
-            throw new RuntimeException("Email already exists");
+            throw new RuntimeException("An account with this email already exists. Please sign in instead.");
         }
         
         User user = User.builder()
@@ -45,6 +51,23 @@ public class UserService {
         return userRepository.save(user);
     }
     
+    private static String requireText(String value, String message) {
+        if (value == null || value.isBlank()) {
+            throw new RuntimeException(message);
+        }
+        return value.trim();
+    }
+
+    /** Accepts local or international formats, e.g. 0771234567 or +94 77 123 4567. */
+    private static String validatePhone(String phone) {
+        String p = requireText(phone, "Please enter your phone number");
+        int digits = p.replaceAll("[^0-9]", "").length();
+        if (!p.matches("[0-9+\\-\\s]+") || digits < 9 || digits > 15) {
+            throw new RuntimeException("Please enter a valid phone number (9-15 digits)");
+        }
+        return p;
+    }
+
     public Optional<User> findByEmail(String email) {
         return userRepository.findByEmail(email);
     }
@@ -110,8 +133,8 @@ public class UserService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
         
-        user.setName(name);
-        user.setPhone(phone);
+        user.setName(requireText(name, "Please enter your full name"));
+        user.setPhone(validatePhone(phone));
         
         return userRepository.save(user);
     }

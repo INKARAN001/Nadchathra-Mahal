@@ -4,99 +4,15 @@
 
 /* Reset & Base */
 .home-page {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: var(--font);
     overflow-x: hidden;
     background: #ffffff;
-    color: #1f2937;
-}
-
-/* Professional Navigation */
-.professional-nav {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    background: #ffffff;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    z-index: 1000;
-    transition: all 0.3s ease;
-}
-
-.nav-wrapper {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 1rem 0;
-}
-
-.brand-logo a {
-    text-decoration: none;
-    color: inherit;
-}
-
-.logo-text {
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: #1f2937;
-    margin: 0;
-    letter-spacing: 0.5px;
-}
-
-.logo-tagline {
-    font-size: 0.7rem;
-    color: #6b7280;
-    margin: 0;
-}
-
-.nav-menu {
-    display: flex;
-    align-items: center;
-    gap: 2.5rem;
-}
-
-.nav-item {
-    text-decoration: none;
-    color: #4b5563;
-    font-weight: 500;
-    font-size: 0.95rem;
-    transition: color 0.3s ease;
-    position: relative;
-}
-
-.nav-item:hover,
-.nav-item.active {
-    color: #1f2937;
-}
-
-.nav-btn-login {
-    text-decoration: none;
-    color: #4b5563;
-    font-weight: 500;
-    padding: 0.5rem 1.5rem;
-    transition: all 0.3s ease;
-}
-
-.nav-btn-login:hover {
-    color: #1f2937;
-}
-
-.nav-btn-primary {
-    text-decoration: none;
-    color: white;
-    background: #1f2937;
-    padding: 0.6rem 1.8rem;
-    border-radius: 4px;
-    font-weight: 600;
-    transition: all 0.3s ease;
-}
-
-.nav-btn-primary:hover {
-    background: #111827;
+    color: var(--ink);
 }
 
 /* Hero Section */
 .hero-professional {
-    margin-top: 70px;
+    margin-top: 0;
     position: relative;
     height: 600px;
     overflow: hidden;
@@ -188,7 +104,7 @@
 
 .hero-btn.primary {
     background: white;
-    color: #1f2937;
+    color: var(--ink);
 }
 
 .hero-btn.primary:hover {
@@ -203,7 +119,7 @@
 
 .hero-btn.secondary:hover {
     background: white;
-    color: #1f2937;
+    color: var(--ink);
 }
 
 /* Hero Navigation */
@@ -213,7 +129,7 @@
     transform: translateY(-50%);
     background: white;
     border: none;
-    color: #1f2937;
+    color: var(--ink);
     width: 40px;
     height: 40px;
     border-radius: 4px;
@@ -298,7 +214,7 @@
     justify-content: center;
     width: 60px;
     height: 60px;
-    background: #1f2937;
+    background: var(--ink);
     border-radius: 8px;
     margin-bottom: 1.5rem;
     color: white;
@@ -307,7 +223,7 @@
 .feature-box h3 {
     font-size: 1.2rem;
     margin-bottom: 0.5rem;
-    color: #1f2937;
+    color: var(--ink);
     font-weight: 600;
 }
 
@@ -333,7 +249,7 @@
     display: inline-block;
     padding: 0.4rem 1rem;
     background: #f3f4f6;
-    color: #1f2937;
+    color: var(--ink);
     border-radius: 4px;
     font-size: 0.8rem;
     font-weight: 600;
@@ -345,7 +261,7 @@
 .section-title {
     font-size: 2.5rem;
     font-weight: 700;
-    color: #1f2937;
+    color: var(--ink);
     margin-bottom: 1.5rem;
     line-height: 1.2;
 }
@@ -375,7 +291,7 @@
 .stat-item h3 {
     font-size: 2rem;
     font-weight: 700;
-    color: #1f2937;
+    color: var(--ink);
     margin-bottom: 0.3rem;
 }
 
@@ -388,7 +304,7 @@
     display: inline-block;
     margin-top: 1rem;
     padding: 0.9rem 2rem;
-    background: #1f2937;
+    background: var(--ink);
     color: white;
     text-decoration: none;
     border-radius: 4px;
@@ -397,7 +313,7 @@
 }
 
 .about-btn:hover {
-    background: #111827;
+    background: #0d1730;
 }
 
 .about-image {
@@ -449,7 +365,7 @@
 }
 
 .service-card:hover {
-    border-color: #1f2937;
+    border-color: var(--ink);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
 }
 
@@ -462,12 +378,12 @@
     background: #f3f4f6;
     border-radius: 8px;
     margin-bottom: 1.5rem;
-    color: #1f2937;
+    color: var(--ink);
     transition: all 0.3s ease;
 }
 
 .service-card:hover .service-icon {
-    background: #1f2937;
+    background: var(--ink);
     color: white;
 }
 
@@ -475,7 +391,7 @@
     font-size: 1.5rem;
     font-weight: 600;
     margin-bottom: 1rem;
-    color: #1f2937;
+    color: var(--ink);
 }
 
 .service-card p {
@@ -487,7 +403,7 @@
 
 .service-link {
     display: inline-block;
-    color: #1f2937;
+    color: var(--ink);
     font-weight: 600;
     font-size: 0.9rem;
     transition: transform 0.3s ease;
@@ -545,7 +461,7 @@
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: #1f2937;
+    background: var(--ink);
     color: white;
     display: flex;
     align-items: center;
@@ -557,7 +473,7 @@
 .author-info h4 {
     font-size: 1rem;
     margin-bottom: 0.2rem;
-    color: #1f2937;
+    color: var(--ink);
     font-weight: 600;
 }
 
@@ -569,7 +485,7 @@
 /* CTA Section */
 .cta-section-professional {
     padding: 5rem 0;
-    background: #1f2937;
+    background: var(--ink);
     color: white;
     text-align: center;
 }
@@ -603,7 +519,7 @@
 
 .cta-btn.primary {
     background: white;
-    color: #1f2937;
+    color: var(--ink);
 }
 
 .cta-btn.primary:hover {
@@ -618,12 +534,12 @@
 
 .cta-btn.secondary:hover {
     background: white;
-    color: #1f2937;
+    color: var(--ink);
 }
 
 /* Professional Footer */
 .professional-footer {
-    background: #111827;
+    background: #0d1730;
     color: #e5e7eb;
     padding: 3rem 0 2rem;
 }
@@ -685,7 +601,7 @@
     width: 36px;
     height: 36px;
     border-radius: 4px;
-    background: #1f2937;
+    background: var(--ink);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -703,7 +619,7 @@
 }
 
 .footer-bottom {
-    border-top: 1px solid #1f2937;
+    border-top: 1px solid var(--ink);
     padding-top: 2rem;
     display: flex;
     justify-content: space-between;
@@ -759,13 +675,7 @@
 }
 
 @media (max-width: 768px) {
-    .nav-menu {
-        gap: 1rem;
-    }
     
-    .nav-item {
-        font-size: 0.85rem;
-    }
     
     .hero-title {
         font-size: 2rem;
@@ -810,3 +720,53 @@
         gap: 1rem;
     }
 }
+/* ==================== Modern refresh (2025) ==================== */
+.hero-professional { height: min(88vh, 680px); min-height: 480px; }
+.hero-overlay { background: linear-gradient(100deg, rgba(13, 23, 48, .82) 0%, rgba(13, 23, 48, .45) 55%, rgba(13, 23, 48, .15) 100%); }
+.hero-slide img { transform: scale(1.06); transition: transform 7s ease-out; }
+.hero-slide.active img { transform: scale(1); }
+.hero-slide .hero-text > * { opacity: 0; transform: translateY(16px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+.hero-slide.active .hero-text > * { opacity: 1; transform: none; }
+.hero-slide.active .hero-text > *:nth-child(2) { transition-delay: .1s; }
+.hero-slide.active .hero-text > *:nth-child(3) { transition-delay: .2s; }
+.hero-slide.active .hero-text > *:nth-child(4) { transition-delay: .3s; }
+.hero-title { font-family: var(--font-display); font-size: clamp(2.1rem, 5vw, 3.6rem); color: #fff; letter-spacing: -.01em; }
+.hero-subtitle { color: var(--gold-2); font-weight: 600; letter-spacing: .02em; }
+.hero-description { color: rgba(255, 255, 255, .86); }
+.hero-actions { flex-wrap: wrap; }
+.hero-btn { border-radius: 10px; }
+.hero-btn.primary { background: linear-gradient(135deg, var(--gold), var(--gold-2)); color: #fff; box-shadow: 0 8px 22px rgba(184, 134, 47, .38); }
+.hero-btn.primary:hover { background: linear-gradient(135deg, var(--gold), var(--gold-2)); filter: brightness(1.06); transform: translateY(-1px); }
+.hero-btn.secondary { border: 1.5px solid rgba(255, 255, 255, .7); backdrop-filter: blur(4px); }
+.hero-nav { width: 46px; height: 46px; border-radius: 50%; background: rgba(255, 255, 255, .16); color: #fff; backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, .3); }
+.hero-nav:hover { background: rgba(255, 255, 255, .3); }
+.indicator { border: none; padding: 0; }
+.indicator.active { background: var(--gold-2); }
+
+.key-features { background: var(--bg); }
+.feature-box, .service-card, .testimonial-card { border-radius: var(--radius-lg) !important; transition: transform .25s var(--ease), box-shadow .25s, border-color .25s !important; }
+.feature-box:hover, .service-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg) !important; border-color: #efdfb8 !important; }
+.feature-icon-box { border-radius: 14px; background: linear-gradient(135deg, var(--ink), var(--ink-2)); color: var(--gold-2); }
+.section-label { color: var(--gold) !important; letter-spacing: .12em; }
+.section-title { font-family: var(--font-display); }
+.about-image img { border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
+.about-btn, .cta-btn { border-radius: 10px !important; }
+.cta-section-professional { background: radial-gradient(900px 300px at 50% 120%, rgba(212, 166, 74, .28), transparent 60%), linear-gradient(160deg, var(--ink), #0d1730) !important; }
+.cta-btn.primary { background: linear-gradient(135deg, var(--gold), var(--gold-2)) !important; color: #fff !important; border: none !important; }
+.professional-footer { background: #0d1730 !important; }
+.professional-footer a:hover { color: var(--gold-2) !important; }
+.logout-banner { margin-top: 1rem; }
+
+@media (max-width: 768px) {
+    .hero-professional { height: 78vh; min-height: 460px; }
+    .hero-nav { display: none; }
+    .hero-actions { flex-direction: column; align-items: stretch; max-width: 320px; }
+    .hero-btn { text-align: center; }
+    .about-stats { gap: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .hero-slide img, .hero-slide .hero-text > * { transition: none !important; transform: none !important; opacity: 1 !important; }
+}
+/* Headings on dark backgrounds must stay light (global h1-h4 colour is dark) */
+.hero-professional h1, .cta-section-professional h2, .cta-section-professional h3,
+.professional-footer h3, .professional-footer h4 { color: #fff; }

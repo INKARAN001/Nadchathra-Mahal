@@ -12,15 +12,6 @@ Nadchathra-Mahal-main/
 │   ├── recreate_database.sql           # Full database recreation with data
 │   ├── recreate_database.bat           # Windows setup script
 │   ├── recreate_database.sh            # Linux/Mac setup script
-│   ├── schema.sql                      # Legacy schema
-│   ├── fix_database.sql                # Database fixes
-│   ├── migrate_split_tables.sql        # Migration script
-│   ├── add_admin_table.sql             # Admin table creation
-│   ├── add_login_info_table.sql        # Login tracking table
-│   ├── add_messages_table.sql          # Messages table
-│   ├── add_payment_receipt_table.sql   # Payment receipts table
-│   ├── remove_login_datetime_column.sql
-│   ├── reset_admin.sql                 # Reset admin credentials
 │   └── README.md                        # Database documentation
 │
 ├── src/

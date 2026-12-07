@@ -5,22 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Our Halls - NADCHATHRA MAHAL</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <meta name="theme-color" content="#14213d">
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
-    <nav class="navbar">
-        <div class="container">
-            <div class="nav-brand">
-                <h1><a th:href="@{/}">NADCHATHRA MAHAL</a></h1>
-            </div>
-            <div class="nav-links">
-                <a th:href="@{/halls}">Our Halls</a>
-                <a th:href="@{/food-menu}">Food Menu</a>
-                <a th:href="@{/events}">Events</a>
-                <a th:href="@{/contact}">Contact Us</a>
-                <a th:href="@{/login}" class="btn btn-primary">Login</a>
-            </div>
-        </div>
-    </nav>
+    <nav th:replace="~{fragments/layout :: public('halls')}"></nav>
 
     <section class="page-header">
         <div class="container">
@@ -34,7 +24,7 @@
             <!-- Hall 1 -->
             <div class="hall-detail-card">
                 <div class="hall-image">
-                    <img th:src="@{/images/hall-1.jpg}" alt="Hall 1" onerror="this.src='/images/1.jpg'">
+                    <img th:src="@{/images/1.jpg}" alt="Hall 1" loading="lazy">
                     <div class="hall-badge">Most Popular</div>
                 </div>
                 <div class="hall-info">
@@ -105,7 +95,7 @@
             <!-- Hall 2 -->
             <div class="hall-detail-card">
                 <div class="hall-image">
-                    <img th:src="@{/images/hall-2.jpg}" alt="Hall 2" onerror="this.src='/images/2.jpg'">
+                    <img th:src="@{/images/2.jpg}" alt="Hall 2" loading="lazy">
                     <div class="hall-badge hall-badge-premium">Premium Choice</div>
                 </div>
                 <div class="hall-info">
@@ -176,7 +166,7 @@
             <!-- Garden Venue (Outdoor) -->
             <div class="hall-detail-card">
                 <div class="hall-image">
-                    <img th:src="@{/images/garden-venue.jpg}" alt="Garden Venue (Outdoor)" onerror="this.src='/images/3.jpg'">
+                    <img th:src="@{/images/3.jpg}" alt="Garden Venue (Outdoor)" loading="lazy">
                     <div class="hall-badge hall-badge-value">Best Value</div>
                 </div>
                 <div class="hall-info">
@@ -257,10 +247,6 @@
         </div>
     </section>
 
-    <footer>
-        <div class="container">
-            <p>&copy; 2025 NADCHATHRA MAHAL. All rights reserved.</p>
-        </div>
-    </footer>
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
 </html>

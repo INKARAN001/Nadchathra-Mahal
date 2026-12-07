@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<!-- ===================== Public site navigation ===================== -->
+<nav th:fragment="public(active)" class="navbar" aria-label="Main navigation">
+    <div class="container">
+        <a th:href="@{/}" class="nav-brand">
+            <span class="brand-mark" aria-hidden="true">✦</span>
+            <span class="brand-text">NADCHATHRA <span>MAHAL</span></span>
+        </a>
+        <button type="button" class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+            <span></span><span></span><span></span>
+        </button>
+        <div class="nav-links">
+            <a th:href="@{/}" th:classappend="${active == 'home'} ? 'active'">Home</a>
+            <a th:href="@{/halls}" th:classappend="${active == 'halls'} ? 'active'">Venues</a>
+            <a th:href="@{/food-menu}" th:classappend="${active == 'food'} ? 'active'">Catering</a>
+            <a th:href="@{/events}" th:classappend="${active == 'events'} ? 'active'">Events</a>
+            <a th:href="@{/contact}" th:classappend="${active == 'contact'} ? 'active'">Contact</a>
+            <span class="nav-divider" aria-hidden="true"></span>
+            <th:block sec:authorize="!isAuthenticated()">
+                <a th:href="@{/login}" class="nav-plain" th:classappend="${active == 'login'} ? 'active'">Sign in</a>
+                <a th:href="@{/signup}" class="btn btn-primary btn-small">Book now</a>
+            </th:block>
+            <th:block sec:authorize="isAuthenticated()">
+                <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}" class="btn btn-primary btn-small">My dashboard</a>
+                <a sec:authorize="hasRole('MANAGER')" th:href="@{/manager/dashboard}" class="btn btn-primary btn-small">My dashboard</a>
+                <a sec:authorize="hasRole('USER')" th:href="@{/user/dashboard}" class="btn btn-primary btn-small">My dashboard</a>
+            </th:block>
+        </div>
+    </div>
+</nav>
+
+<!-- ===================== Customer navigation ===================== -->
+<nav th:fragment="user(active)" class="navbar navbar-app" aria-label="Account navigation">
+    <div class="container">
+        <a th:href="@{/user/dashboard}" class="nav-brand">
+            <span class="brand-mark" aria-hidden="true">✦</span>
+            <span class="brand-text">NADCHATHRA <span>MAHAL</span></span>
+        </a>
+        <button type="button" class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+            <span></span><span></span><span></span>
+        </button>
+        <div class="nav-links">
+            <a th:href="@{/user/dashboard}" th:classappend="${active == 'dashboard'} ? 'active'">Dashboard</a>
+            <a th:href="@{/user/booking/stage1}" th:classappend="${active == 'book'} ? 'active'">New booking</a>
+            <a th:href="@{/user/messages}" th:classappend="${active == 'messages'} ? 'active'">Messages</a>
+            <a th:href="@{/user/feedback}" th:classappend="${active == 'feedback'} ? 'active'">Feedback</a>
+            <a th:href="@{/user/profile}" th:classappend="${active == 'profile'} ? 'active'">Profile</a>
+            <span class="nav-divider" aria-hidden="true"></span>
+            <form th:action="@{/logout}" method="post" class="nav-logout">
+                <button type="submit" class="btn btn-ghost btn-small">Log out</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<!-- ===================== Admin navigation ===================== -->
+<nav th:fragment="admin(active)" class="navbar navbar-app" aria-label="Admin navigation">
+    <div class="container">
+        <a th:href="@{/admin/dashboard}" class="nav-brand">
+            <span class="brand-mark" aria-hidden="true">✦</span>
+            <span class="brand-text">NADCHATHRA <span>MAHAL</span></span>
+            <span class="role-chip">Admin</span>
+        </a>
+        <button type="button" class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+            <span></span><span></span><span></span>
+        </button>
+        <div class="nav-links">
+            <a th:href="@{/admin/dashboard}" th:classappend="${active == 'dashboard'} ? 'active'">Bookings</a>
+            <a th:href="@{/admin/users}" th:classappend="${active == 'users'} ? 'active'">Users</a>
+            <a th:href="@{/admin/feedbacks}" th:classappend="${active == 'feedbacks'} ? 'active'">Feedback</a>
+            <a th:href="@{/admin/messages}" th:classappend="${active == 'messages'} ? 'active'">Messages</a>
+            <span class="nav-divider" aria-hidden="true"></span>
+            <form th:action="@{/logout}" method="post" class="nav-logout">
+                <button type="submit" class="btn btn-ghost btn-small">Log out</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<!-- ===================== Manager navigation ===================== -->
+<nav th:fragment="manager(active)" class="navbar navbar-app" aria-label="Manager navigation">
+    <div class="container">
+        <a th:href="@{/manager/dashboard}" class="nav-brand">
+            <span class="brand-mark" aria-hidden="true">✦</span>
+            <span class="brand-text">NADCHATHRA <span>MAHAL</span></span>
+            <span class="role-chip">Manager</span>
+        </a>
+        <button type="button" class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+            <span></span><span></span><span></span>
+        </button>
+        <div class="nav-links">
+            <a th:href="@{/manager/dashboard}" th:classappend="${active == 'dashboard'} ? 'active'">Dashboard</a>
+            <a th:href="@{/manager/halls}" th:classappend="${active == 'halls'} ? 'active'">Halls</a>
+            <a th:href="@{/manager/foods}" th:classappend="${active == 'foods'} ? 'active'">Food items</a>
+            <span class="nav-divider" aria-hidden="true"></span>
+            <form th:action="@{/logout}" method="post" class="nav-logout">
+                <button type="submit" class="btn btn-ghost btn-small">Log out</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<!-- ===================== Footers ===================== -->
+<footer th:fragment="footer" class="site-footer">
+    <div class="container footer-inner">
+        <p>&copy; 2025 NADCHATHRA MAHAL · Jaffna, Sri Lanka</p>
+        <nav class="footer-links" aria-label="Footer">
+            <a th:href="@{/halls}">Venues</a>
+            <a th:href="@{/food-menu}">Catering</a>
+            <a th:href="@{/events}">Events</a>
+            <a th:href="@{/contact}">Contact</a>
+        </nav>
+    </div>
+</footer>
+
+<footer th:fragment="appfooter" class="site-footer site-footer-slim">
+    <div class="container footer-inner">
+        <p>&copy; 2025 NADCHATHRA MAHAL</p>
+        <nav class="footer-links" aria-label="Footer">
+            <a th:href="@{/}">Website</a>
+            <a th:href="@{/contact}">Help &amp; contact</a>
+        </nav>
+    </div>
+</footer>
+
+</body>
+</html>

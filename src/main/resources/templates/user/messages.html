@@ -5,77 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Messages - NADCHATHRA MAHAL</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
-    <style>
-        .message-card {
-            background: white;
-            border-radius: 8px;
-            padding: 1.5rem;
-            margin-bottom: 1rem;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            border-left: 4px solid #3b82f6;
-        }
-        .message-card.unread {
-            border-left-color: #ef4444;
-            background: #fef2f2;
-        }
-        .message-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1rem;
-        }
-        .message-content {
-            color: #374151;
-            line-height: 1.6;
-            white-space: pre-wrap;
-            margin: 1rem 0;
-        }
-        .message-meta {
-            font-size: 0.875rem;
-            color: #6b7280;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .unread-badge {
-            background: #ef4444;
-            color: white;
-            padding: 0.25rem 0.5rem;
-            border-radius: 4px;
-            font-size: 0.75rem;
-            font-weight: 600;
-        }
-        .message-type {
-            padding: 0.25rem 0.5rem;
-            border-radius: 4px;
-            font-size: 0.75rem;
-            font-weight: 600;
-        }
-        .message-type.broadcast {
-            background: #d1fae5;
-            color: #065f46;
-        }
-        .message-type.direct {
-            background: #fef3c7;
-            color: #92400e;
-        }
-    </style>
+    <meta name="theme-color" content="#14213d">
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
-    <nav class="navbar">
-        <div class="container">
-            <div class="nav-brand">
-                <h1><a th:href="@{/}">NADCHATHRA MAHAL</a></h1>
-            </div>
-            <div class="nav-links">
-                <a th:href="@{/user/dashboard}" class="btn btn-secondary">Dashboard</a>
-                <a th:href="@{/user/profile}" class="btn btn-secondary">Profile</a>
-                <form th:action="@{/logout}" method="post" style="display: inline;">
-                    <button type="submit" class="btn btn-secondary">Logout</button>
-                </form>
-            </div>
-        </div>
-    </nav>
+    <nav th:replace="~{fragments/layout :: user('messages')}"></nav>
 
     <div class="dashboard">
         <div class="container">
@@ -141,5 +76,6 @@
             </div>
         </div>
     </div>
+    <footer th:replace="~{fragments/layout :: appfooter}"></footer>
 </body>
 </html>

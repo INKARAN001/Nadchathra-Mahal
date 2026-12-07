@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${status == 404 ? 'Page not found' : 'Something went wrong'} + ' - NADCHATHRA MAHAL'">Error - NADCHATHRA MAHAL</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <meta name="theme-color" content="#14213d">
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+    <nav th:replace="~{fragments/layout :: public('')}"></nav>
+
+    <main class="error-page">
+        <div>
+            <div class="error-code" th:text="${status}">404</div>
+            <th:block th:switch="${status}">
+                <th:block th:case="404">
+                    <h1>We couldn't find that page</h1>
+                    <p>The link may be out of date, or the page has moved.</p>
+                </th:block>
+                <th:block th:case="403">
+                    <h1>You don't have access to this page</h1>
+                    <p>This area belongs to a different type of account. Sign in with the right account to continue.</p>
+                </th:block>
+                <th:block th:case="400">
+                    <h1>Something in that request wasn't right</h1>
+                    <p>Please go back, check the form and try again.</p>
+                </th:block>
+                <th:block th:case="*">
+                    <h1>Something went wrong on our side</h1>
+                    <p>Please try again in a moment. If it keeps happening, contact us and we'll help.</p>
+                </th:block>
+            </th:block>
+            <div class="cta-buttons">
+                <a th:href="@{/}" class="btn btn-primary">Go to home page</a>
+                <a href="javascript:history.back()" class="btn btn-secondary">Go back</a>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
